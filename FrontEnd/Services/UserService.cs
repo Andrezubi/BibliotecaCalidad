@@ -38,4 +38,21 @@ public class UserService
             return new List<UserListDto>();
         }
     }
+
+    public sealed class ReaderSearchResult
+    {
+        public List<UserListDto> Items { get; set; } = new();
+        public bool HasMore { get; set; }
+    }
+
+    public async Task<ReaderSearchResult> SearchReadersAsync(
+        string search, int page = 0, int? readerId = null)
+    {
+        AddAuthorizationHeader();
+        var url = $"api/users/readers/search?q={Uri.EscapeDataString(search)}&page={page}";
+        if (readerId.HasValue) url += $"&readerId={readerId.Value}";
+        using var response = await _httpClient.GetAsync(url);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<ReaderSearchResult>() ?? new();
+    }
 }

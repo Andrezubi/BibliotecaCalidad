@@ -6,6 +6,9 @@ namespace Backend.Application.Interfaces;
 
 public interface IBookService
 {
+    Task<IReadOnlyList<BookDto>> SearchLoanCatalogAsync(
+        string search, int offset, uint? bookId);
+
     Task<IEnumerable<BookDto>> GetAllAsync();
 
     Task<BookDto?> GetByIdAsync(uint id);

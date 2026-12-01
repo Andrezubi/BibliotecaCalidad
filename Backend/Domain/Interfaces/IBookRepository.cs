@@ -6,6 +6,9 @@ namespace Backend.Domain.Interfaces;
 
 public interface IBookRepository : IBaseRepository<Book, uint>
 {
+    Task<IReadOnlyList<LoanCatalogEntry>> SearchLoanCatalogAsync(
+        string search, int offset, uint? bookId);
+
     Task<bool> ExistsByIsbnAsync(string isbn);
 
     Task<IEnumerable<Book>> SearchAsync(

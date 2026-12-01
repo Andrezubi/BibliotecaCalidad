@@ -15,4 +15,6 @@ public interface IUserRepository
     Task SaveChangesAsync();
 
     Task<IEnumerable<User>> GetReadersAsync();
+
+    Task<IReadOnlyList<User>> SearchReadersAsync(string search, int offset, int? readerId);
 }

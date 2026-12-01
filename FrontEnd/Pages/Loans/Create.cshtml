@@ -31,95 +31,38 @@
             <!-- ============================= -->
 
             <div class="mb-4">
-
-                <label for="readerSearch"
-                       class="form-label fw-semibold">
-                    Buscar lector
-                </label>
-
-                <div class="input-group mb-3">
-
-                    <span class="input-group-text">
-                        <i class="bi bi-search"></i>
-                    </span>
-
-                    <input type="search"
-                           id="readerSearch"
-                           class="form-control"
-                           placeholder="Buscar por nombre, apellido o usuario..."
-                           autocomplete="off" />
-
-                </div>
-
-                <div class="d-flex justify-content-between
-                    align-items-center mb-2">
-
-                    <label class="form-label fw-semibold mb-0">
-                        Seleccionar lector
-                    </label>
-
-                    <span class="badge bg-secondary"
-                          id="readerCount">
-                    </span>
-
-                </div>
-
-                <p class="text-muted small mb-2">
-                    Se muestran todos los lectores activos, incluso si ya tienen préstamos o multas pendientes.
-                </p>
-
-                <div id="readersContainer"
-                     class="border rounded p-3"
-                     style="max-height:280px; overflow-y:auto;">
-
-                    @foreach (var reader in Model.Borrowers)
-                    {
-                        <div class="form-check mb-2 reader-option"
-                             data-search="@($"{reader.FirstName} {reader.LastName} {reader.Username}")">
-
-                            <input class="form-check-input reader-radio"
-                                   type="radio"
-                                   name="SelectedBorrowerId"
-                                   value="@reader.Id"
-                                   id="reader_@reader.Id"
-                                   checked="@(Model.SelectedBorrowerId == reader.Id)"
-                                   data-name="@($"{reader.FirstName} {reader.LastName}")" />
-
-                            <label class="form-check-label"
-                                   for="reader_@reader.Id">
-
-                                <span class="fw-semibold">
-                                    @reader.FirstName @reader.LastName
-                                </span>
-
-                                <span class="text-muted small">
-                                    (@reader.Username)
-                                </span>
-
-                            </label>
-
+                <label for="readerSearch" class="form-label fw-semibold">Buscar lector</label>
+                <div id="readerPicker" class="position-relative">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" id="readerSearch" class="form-control"
+                               placeholder="Buscar por nombre, apellido o usuario..."
+                               autocomplete="off" aria-controls="readerDropdown"
+                               aria-expanded="false"
+                               value="@(Model.SelectedReader == null ? "" : $"{Model.SelectedReader.FirstName} {Model.SelectedReader.LastName}")" />
+                    </div>
+                    <div id="readerDropdown" hidden
+                         class="position-absolute start-0 end-0 bg-white border rounded shadow-sm p-2"
+                         style="z-index:1050; top:100%;" data-state="idle">
+                        <div id="readerLoading" class="small text-muted p-2" hidden>Buscando lectores...</div>
+                        <div id="readersContainer" class="overflow-auto" style="max-height:240px;"></div>
+                        <div id="readerSearchEmpty" class="small text-muted p-2" hidden>No se encontraron lectores.</div>
+                        <div id="readerSearchError" class="small text-danger p-2" hidden>No se pudo buscar. Vuelva a intentarlo.</div>
+                        <div id="readerPager" class="border-top pt-2 mt-2" hidden>
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <button type="button" id="readerPrevious" class="btn btn-sm btn-outline-secondary">Anterior</button>
+                                <small id="readerCount" class="text-muted" aria-live="polite"></small>
+                                <button type="button" id="readerNext" class="btn btn-sm btn-outline-secondary">Siguiente</button>
+                            </div>
                         </div>
-                    }
-
+                    </div>
                 </div>
-
-                <div id="readerSearchEmpty"
-                     class="text-muted small mt-2"
-                     style="display:none;">
-                    No se encontraron lectores.
-                </div>
-
+                <input type="hidden" id="selectedReaderId" name="SelectedBorrowerId"
+                       value="@(Model.SelectedReader?.Id ?? 0)" />
                 <div class="mt-2">
-                    <small class="text-muted">
-                        Lector seleccionado:
-                    </small>
-
-                    <span id="selectedReaderSummary"
-                          class="fw-semibold">
-                        Ninguno
-                    </span>
+                    <small class="text-muted">Lector seleccionado:</small>
+                    <span id="selectedReaderSummary" class="fw-semibold">@(Model.SelectedReader == null ? "Ninguno" : $"{Model.SelectedReader.FirstName} {Model.SelectedReader.LastName}")</span>
                 </div>
-
             </div>
 
             <hr class="my-4" />
@@ -145,72 +88,37 @@
 
                 </div>
 
-                <div class="input-group mb-3">
-
-                    <span class="input-group-text">
-                        <i class="bi bi-search"></i>
-                    </span>
-
-                    <input type="search"
-                           id="bookSearch"
-                           class="form-control"
-                           placeholder="Buscar por título, ISBN o editorial..."
-                           autocomplete="off" />
-
-                </div>
-
-                <p class="text-muted small mb-2">
-                    Se muestran todos los libros activos, incluso sin copias disponibles. Puede seleccionar más de dos para comprobar las validaciones del sistema.
-                </p>
-
-                <div id="booksContainer"
-                     class="border rounded p-3"
-                     style="max-height:320px; overflow-y:auto;">
-
-                    @foreach (var book in Model.Books)
-                    {
-                        <div class="form-check mb-2 book-option"
-                             data-search="@($"{book.Title} {book.ISBN} {book.Publisher}")">
-
-                            <input class="form-check-input book-checkbox"
-                                   type="checkbox"
-                                   name="SelectedBookIds"
-                                   value="@book.Id"
-                                   id="book_@book.Id"
-                                   data-title="@book.Title"
-                                   checked="@(Model.SelectedBookIds.Contains(book.Id))" />
-
-                            <label class="form-check-label"
-                                   for="book_@book.Id">
-
-                                <span class="fw-semibold">
-                                    @book.Title
-                                </span>
-
-                                @if (book.AvailableCopies == 0)
-                                {
-                                    <span class="badge bg-warning text-dark ms-1">
-                                        Sin copias disponibles
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted small">
-                                        (Disponibles: @book.AvailableCopies)
-                                    </span>
-                                }
-
-                            </label>
-
+                <div id="bookPicker" class="position-relative mb-2">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" id="bookSearch" class="form-control"
+                               placeholder="Buscar por título, ISBN o editorial..."
+                               autocomplete="off" aria-controls="bookDropdown" aria-expanded="false" />
+                    </div>
+                    <div id="bookDropdown" hidden
+                         class="position-absolute start-0 end-0 bg-white border rounded shadow-sm p-2"
+                         style="z-index:1050; top:100%;" data-state="idle">
+                        <div id="bookLoading" class="small text-muted p-2" hidden>Buscando libros...</div>
+                        <div id="booksContainer" class="overflow-auto" style="max-height:240px;"></div>
+                        <div id="bookSearchEmpty" class="small text-muted p-2" hidden>No se encontraron libros.</div>
+                        <div id="bookSearchError" class="small text-danger p-2" hidden>No se pudo buscar. Vuelva a intentarlo.</div>
+                        <div id="bookPager" class="border-top pt-2 mt-2" hidden>
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <button type="button" id="bookPrevious" class="btn btn-sm btn-outline-secondary">Anterior</button>
+                                <small id="bookCount" class="text-muted" aria-live="polite"></small>
+                                <button type="button" id="bookNext" class="btn btn-sm btn-outline-secondary">Siguiente</button>
+                            </div>
                         </div>
-                    }
-
+                    </div>
                 </div>
-
-                <div id="bookSearchEmpty"
-                     class="text-muted small mt-2"
-                     style="display:none;">
-                    No se encontraron libros.
+                <p class="text-muted small mb-2">
+                    Seleccione los libros que desea prestar. El sistema verificará la cantidad y disponibilidad al registrar el préstamo.
+                </p>
+                <div id="selectedBookInputs">
+                    @foreach (var book in Model.SelectedBooks)
+                    {
+                        <input type="hidden" name="SelectedBookIds" value="@book.Id" data-title="@book.Title" />
+                    }
                 </div>
 
                 <div id="bookLimitError"
@@ -229,7 +137,7 @@
                     </small>
 
                     <div id="selectedBooksSummary"
-                         class="small mt-1">
+                         class="small mt-1 d-flex flex-wrap gap-2" aria-live="polite">
                         Ninguno
                     </div>
 
@@ -269,218 +177,6 @@
 
 @section Scripts {
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-
-            // ============================================
-            // NORMALIZAR TEXTO
-            // ============================================
-
-            function normalizeText(text) {
-                return String(text)
-                    .normalize('NFD')
-                    .replace(/[\u0300-\u036f]/g, '')
-                    .toLowerCase()
-                    .trim();
-            }
-
-            // ============================================
-            // BUSCADOR DE LECTORES
-            // ============================================
-
-            const readerSearch =
-                document.getElementById('readerSearch');
-
-            const readerOptions =
-                document.querySelectorAll('.reader-option');
-
-            const readerRadios =
-                document.querySelectorAll('.reader-radio');
-
-            const readerSearchEmpty =
-                document.getElementById('readerSearchEmpty');
-
-            const selectedReaderSummary =
-                document.getElementById('selectedReaderSummary');
-
-            const readerCount =
-                document.getElementById('readerCount');
-
-            function filterReaders() {
-
-                const search =
-                    normalizeText(readerSearch.value);
-
-                let visibleCount = 0;
-
-                readerOptions.forEach(function (option) {
-
-                    const text =
-                        normalizeText(option.dataset.search || '');
-
-                    const matches = text.includes(search);
-
-                    option.style.display =
-                        matches ? '' : 'none';
-
-                    if (matches) {
-                        visibleCount++;
-                    }
-
-                });
-
-                readerCount.textContent =
-                    visibleCount + ' lectores';
-
-                readerSearchEmpty.style.display =
-                    visibleCount === 0
-                        ? 'block'
-                        : 'none';
-            }
-
-            function updateSelectedReader() {
-
-                const selected =
-                    document.querySelector('.reader-radio:checked');
-
-                if (selected) {
-
-                    selectedReaderSummary.textContent =
-                        selected.dataset.name;
-
-                } else {
-
-                    selectedReaderSummary.textContent =
-                        'Ninguno';
-
-                }
-            }
-
-            readerSearch.addEventListener(
-                'input',
-                filterReaders
-            );
-
-            readerRadios.forEach(function (radio) {
-
-                radio.addEventListener(
-                    'change',
-                    updateSelectedReader
-                );
-
-            });
-
-            // ============================================
-            // BUSCADOR DE LIBROS
-            // ============================================
-
-            const bookSearch =
-                document.getElementById('bookSearch');
-
-            const bookOptions =
-                document.querySelectorAll('.book-option');
-
-            const bookSearchEmpty =
-                document.getElementById('bookSearchEmpty');
-
-            function filterBooks() {
-
-                const search =
-                    normalizeText(bookSearch.value);
-
-                let visibleCount = 0;
-
-                bookOptions.forEach(function (option) {
-
-                    const text =
-                        normalizeText(option.dataset.search || '');
-
-                    const matches = text.includes(search);
-
-                    option.style.display =
-                        matches ? '' : 'none';
-
-                    if (matches) {
-                        visibleCount++;
-                    }
-
-                });
-
-                bookSearchEmpty.style.display =
-                    visibleCount === 0
-                        ? 'block'
-                        : 'none';
-            }
-
-            bookSearch.addEventListener(
-                'input',
-                filterBooks
-            );
-
-            // ============================================
-            // SELECCIÓN LIBRE PARA PROBAR LAS REGLAS DEL BACKEND
-            // ============================================
-
-            const checkboxes =
-                document.querySelectorAll('.book-checkbox');
-
-            const selectedBooksCount =
-                document.getElementById('selectedBooksCount');
-
-            const selectedBooksSummary =
-                document.getElementById('selectedBooksSummary');
-
-            const bookLimitError =
-                document.getElementById('bookLimitError');
-
-            function updateCheckboxes() {
-
-                const selected =
-                    Array.from(checkboxes)
-                        .filter(cb => cb.checked);
-
-                const count = selected.length;
-
-                selectedBooksCount.textContent =
-                    count + (count === 1 ? ' libro seleccionado' : ' libros seleccionados');
-
-                // No deshabilitamos el tercer libro: el backend validará el límite.
-                bookLimitError.style.display =
-                    count > 2 ? 'block' : 'none';
-
-                if (count === 0) {
-
-                    selectedBooksSummary.textContent =
-                        'Ninguno';
-
-                } else {
-
-                    const titles = selected.map(cb =>
-                        cb.dataset.title
-                    );
-
-                    selectedBooksSummary.textContent =
-                        titles.join(' | ');
-
-                }
-            }
-
-            checkboxes.forEach(function (cb) {
-
-                cb.addEventListener('change', updateCheckboxes);
-
-            });
-
-            // ============================================
-            // INICIALIZAR
-            // ============================================
-
-            filterReaders();
-            updateSelectedReader();
-            filterBooks();
-            updateCheckboxes();
-
-        });
-    </script>
+    <script src="~/js/loan-create.js" asp-append-version="true"></script>
 
 }

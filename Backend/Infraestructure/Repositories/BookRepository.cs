@@ -46,6 +46,30 @@ public class BookRepository
     // VALIDAR ISBN
     // ============================================================
 
+    public async Task<IReadOnlyList<LoanCatalogEntry>> SearchLoanCatalogAsync(
+        string search, int offset, uint? bookId)
+    {
+        var query = _dbSet.AsNoTracking().Where(book => book.IsActive == true);
+        if (bookId.HasValue)
+        {
+            query = query.Where(book => book.Id == bookId.Value);
+        }
+        else if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(book => book.Title.Contains(search)
+                || (book.Isbn != null && book.Isbn.Contains(search))
+                || (book.Publisher != null && book.Publisher.Name.Contains(search)));
+        }
+
+        // Se lee una sexta fila para saber si existe otra página.
+        return await query.OrderBy(book => book.Title).ThenBy(book => book.Id)
+            .Skip(offset).Take(6)
+            .Select(book => new LoanCatalogEntry(book.Id, book.Title, book.Isbn,
+                book.Publisher == null ? null : book.Publisher.Name,
+                book.Copies.Count(copy => copy.IsActive == true && copy.StatusId == 1)))
+            .ToListAsync();
+    }
+
     public async Task<bool> ExistsByIsbnAsync(
         string isbn)
     {

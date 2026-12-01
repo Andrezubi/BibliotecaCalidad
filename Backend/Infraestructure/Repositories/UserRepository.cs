@@ -59,4 +59,29 @@ public class UserRepository : IUserRepository
             .OrderBy(u => u.FirstName)
             .ToListAsync();
     }
+
+    public async Task<IReadOnlyList<User>> SearchReadersAsync(
+        string search, int offset, int? readerId)
+    {
+        var query = _context.Users.AsNoTracking()
+            .Where(u => u.Role == "User" && (u.IsActive ?? false)
+                && !u.IsLibraryComputerUser);
+
+        if (readerId.HasValue)
+        {
+            query = query.Where(u => u.Id == readerId.Value);
+        }
+        else if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(u => u.FirstName.Contains(search)
+                || u.LastName.Contains(search)
+                || u.Username.Contains(search)
+                || (u.FirstName + " " + u.LastName).Contains(search));
+        }
+
+        // La sexta fila permite saber si hay otra pagina, sin contar toda la tabla.
+        return await query.OrderBy(u => u.FirstName)
+            .ThenBy(u => u.LastName).ThenBy(u => u.Id)
+            .Skip(offset).Take(6).ToListAsync();
+    }
 }

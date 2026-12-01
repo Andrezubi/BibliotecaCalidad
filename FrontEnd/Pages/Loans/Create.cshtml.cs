@@ -22,8 +22,8 @@ public class CreateModel : AuthorizedPageModel
         _userService = userService;
     }
 
-    public List<BookDto> Books { get; set; } = new();
-    public List<UserListDto> Borrowers { get; set; } = new();
+    public List<BookDto> SelectedBooks { get; private set; } = new();
+    public UserListDto? SelectedReader { get; private set; }
 
     [BindProperty]
     public int SelectedBorrowerId { get; set; }
@@ -38,8 +38,8 @@ public class CreateModel : AuthorizedPageModel
         if (!IsInAnyRole("Admin", "Librarian"))
             return RedirectToPage("/AccessDenied");
 
-        Books = await _bookService.GetAllAsync();
-        Borrowers = await _userService.GetReadersAsync();
+        await LoadSelectedBooksAsync();
+        await LoadSelectedReaderAsync();
 
         return Page();
     }
@@ -52,8 +52,8 @@ public class CreateModel : AuthorizedPageModel
         if (SelectedBorrowerId <= 0 || SelectedBookIds == null || !SelectedBookIds.Any())
         {
             ErrorMessage = "Seleccione un lector y al menos un libro.";
-            Books = await _bookService.GetAllAsync();
-            Borrowers = await _userService.GetReadersAsync();
+            await LoadSelectedBooksAsync();
+            await LoadSelectedReaderAsync();
             return Page();
         }
 
@@ -62,12 +62,74 @@ public class CreateModel : AuthorizedPageModel
         if (!success)
         {
             ErrorMessage = message;
-            Books = await _bookService.GetAllAsync();
-            Borrowers = await _userService.GetReadersAsync();
+            await LoadSelectedBooksAsync();
+            await LoadSelectedReaderAsync();
             return Page();
         }
 
         TempData["Success"] = "Préstamo creado correctamente.";
         return RedirectToPage("/Loans/Index");
+    }
+
+    public async Task<IActionResult> OnGetReadersAsync(string? q, int page = 0)
+    {
+        if (!IsInAnyRole("Admin", "Librarian"))
+            return new StatusCodeResult(403);
+        if (page < 0 || page > 1000000)
+            return new BadRequestResult();
+        try
+        {
+            var result = await _userService.SearchReadersAsync(q ?? string.Empty, page);
+            return new JsonResult(result);
+        }
+        catch (HttpRequestException)
+        {
+            return new StatusCodeResult(502);
+        }
+    }
+
+    public async Task<IActionResult> OnGetBooksAsync(string? q, int page = 0)
+    {
+        if (!IsInAnyRole("Admin", "Librarian"))
+            return new StatusCodeResult(403);
+        if (page < 0 || page > 1000000)
+            return new BadRequestResult();
+        try
+        {
+            return new JsonResult(await _bookService.SearchLoanCatalogAsync(q ?? string.Empty, page));
+        }
+        catch (HttpRequestException)
+        {
+            return new StatusCodeResult(502);
+        }
+    }
+
+    private async Task LoadSelectedBooksAsync()
+    {
+        // Recuperar únicamente los libros seleccionados al volver por un error.
+        foreach (var id in (SelectedBookIds ?? new List<int>()).Where(id => id > 0).Distinct())
+        {
+            BookDto? book = null;
+            try
+            {
+                var result = await _bookService.SearchLoanCatalogAsync(string.Empty, bookId: id);
+                book = result.Items.FirstOrDefault();
+            }
+            catch (HttpRequestException)
+            {
+                // No ocultar el mensaje de validación si falla la consulta auxiliar.
+            }
+            SelectedBooks.Add(book ?? new BookDto { Id = id, Title = $"Libro #{id}" });
+        }
+    }
+
+    private async Task LoadSelectedReaderAsync()
+    {
+        if (SelectedBorrowerId > 0 && SelectedBorrowerId <= ushort.MaxValue)
+        {
+            var result = await _userService.SearchReadersAsync(
+                string.Empty, readerId: SelectedBorrowerId);
+            SelectedReader = result.Items.FirstOrDefault();
+        }
     }
 }

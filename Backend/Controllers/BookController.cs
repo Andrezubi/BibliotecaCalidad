@@ -2,6 +2,7 @@
 using Backend.Application.Interfaces;
 using Backend.Domain.Validators;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -70,7 +71,7 @@ public class BookController : ControllerBase
                 foreach (var message in error.Value)
                 {
                     ModelState.AddModelError(
-                 
+
                         error.Key,
                         message);
                 }
@@ -164,6 +165,20 @@ public class BookController : ControllerBase
     // ============================================================
     // SEARCH
     // ============================================================
+
+    [HttpGet("loan-catalog")]
+    [Authorize(Roles = "Admin,Librarian")]
+    public async Task<IActionResult> SearchLoanCatalog(
+        [FromQuery] string? q = null, [FromQuery] int page = 0,
+        [FromQuery] uint? bookId = null)
+    {
+        if (page < 0 || page > 1000000 || bookId == 0)
+            return BadRequest(new { message = "Parametros de busqueda invalidos." });
+
+        var books = await _bookService.SearchLoanCatalogAsync(
+            (q ?? string.Empty).Trim(), bookId.HasValue ? 0 : page * 5, bookId);
+        return Ok(new { items = books.Take(5), hasMore = books.Count > 5 });
+    }
 
     [HttpGet("search")]
     public async Task<ActionResult<IEnumerable<BookDto>>> Search(
