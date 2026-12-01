@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EjemploBDDReqnRoll", "EjemploBDDReqnRoll\EjemploBDDReqnRoll.csproj", "{F8FCD355-B1C7-4694-8AAE-DE601B461F5E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReqnrollTesting", "ReqnrollTesting\ReqnrollTesting.csproj", "{3956F644-5D04-4EC2-9437-4E45ADA1604E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F8FCD355-B1C7-4694-8AAE-DE601B461F5E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F8FCD355-B1C7-4694-8AAE-DE601B461F5E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F8FCD355-B1C7-4694-8AAE-DE601B461F5E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F8FCD355-B1C7-4694-8AAE-DE601B461F5E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3956F644-5D04-4EC2-9437-4E45ADA1604E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3956F644-5D04-4EC2-9437-4E45ADA1604E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3956F644-5D04-4EC2-9437-4E45ADA1604E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3956F644-5D04-4EC2-9437-4E45ADA1604E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A06A5204-FCB7-4DC4-8636-250AF5EF927C}
+	EndGlobalSection
+EndGlobal

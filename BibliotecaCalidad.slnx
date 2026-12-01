@@ -10,4 +10,5 @@
   <Project Path="Backend.Tests/Backend.Tests.csproj" />
   <Project Path="Backend/Backend.csproj" />
   <Project Path="FrontEnd/FrontEnd.csproj" />
+  <Project Path="PruebasIntegracion/PruebasIntegracion.csproj" Id="bba30338-da49-4e40-8d54-73dea0d7e669" />
 </Solution>

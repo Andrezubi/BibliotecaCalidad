@@ -1,0 +1,36 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<h2>Lista de Clientes</h2>
+
+<div>
+    <a asp-page="Create" class="btn btn-primary">Nuevo Cliente</a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>CI/NIT</th>
+            <th>Razón Social</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (System.Data.DataRow row in Model.ClienteDataTable.Rows)
+        {
+            <tr>
+                <td>@row["ciNit"]</td>
+                <td>@row["razonSocial"]</td>
+                <td>
+                    <a asp-page="ClienteEdit" asp-route-id="@row["id"]" class="btn btn-warning btn-sm">Editar</a>
+                    <a asp-page="ClienteDelete" asp-route-id="@row["id"]" class="btn btn-warning btn-sm">Eliminar</a>
+                </td>
+            </tr>
+
+        }
+    </tbody>
+
+</table>
