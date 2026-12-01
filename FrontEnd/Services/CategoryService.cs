@@ -36,5 +36,25 @@ namespace FrontEnd.Services
             return await response.Content.ReadFromJsonAsync<CategoryDto>();
 
         }
+        public Task<(bool Success, string Message)> CreateAsync(CreateCategoryDto dto)
+        {
+            return CatalogMutationResponse.SendAsync(
+                _httpClient, HttpMethod.Post, "api/Category", dto,
+                "Categoría registrada correctamente.");
+        }
+
+        public Task<(bool Success, string Message)> UpdateAsync(int id, CreateCategoryDto dto)
+        {
+            return CatalogMutationResponse.SendAsync(
+                _httpClient, HttpMethod.Put, $"api/Category/{id}", dto,
+                "Categoría actualizada correctamente.");
+        }
+
+        public Task<(bool Success, string Message)> DeleteAsync(int id)
+        {
+            return CatalogMutationResponse.SendAsync(
+                _httpClient, HttpMethod.Delete, $"api/Category/{id}", null,
+                "Categoría eliminada correctamente.");
+        }
     }
 }

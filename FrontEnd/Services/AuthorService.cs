@@ -39,5 +39,25 @@ namespace FrontEnd.Services
         }
 
 
+        public Task<(bool Success, string Message)> CreateAsync(CreateAuthorDto dto)
+        {
+            return CatalogMutationResponse.SendAsync(
+                _httpClient, HttpMethod.Post, "api/Author", dto,
+                "Autor registrado correctamente.");
+        }
+
+        public Task<(bool Success, string Message)> UpdateAsync(int id, CreateAuthorDto dto)
+        {
+            return CatalogMutationResponse.SendAsync(
+                _httpClient, HttpMethod.Put, $"api/Author/{id}", dto,
+                "Autor actualizado correctamente.");
+        }
+
+        public Task<(bool Success, string Message)> DeleteAsync(int id)
+        {
+            return CatalogMutationResponse.SendAsync(
+                _httpClient, HttpMethod.Delete, $"api/Author/{id}", null,
+                "Autor eliminado correctamente.");
+        }
     }
 }
