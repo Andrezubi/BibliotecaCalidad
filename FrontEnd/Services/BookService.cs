@@ -92,6 +92,23 @@ public class BookService
     // LIBROS - GET ALL
     // ============================================================
 
+    public sealed class LoanCatalogResult
+    {
+        public List<BookDto> Items { get; set; } = new();
+        public bool HasMore { get; set; }
+    }
+
+    public async Task<LoanCatalogResult> SearchLoanCatalogAsync(
+        string search, int page = 0, int? bookId = null)
+    {
+        AddAuthorizationHeader();
+        var url = $"api/Book/loan-catalog?q={Uri.EscapeDataString(search)}&page={page}";
+        if (bookId.HasValue) url += $"&bookId={bookId.Value}";
+        using var response = await _httpClient.GetAsync(url);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<LoanCatalogResult>() ?? new();
+    }
+
     public async Task<List<BookDto>> GetAllAsync()
     {
         AddAuthorizationHeader();

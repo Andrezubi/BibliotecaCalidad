@@ -57,6 +57,21 @@ public class BookService : IBookService
     // OBTENER TODOS
     // ============================================================
 
+    public async Task<IReadOnlyList<BookDto>> SearchLoanCatalogAsync(
+        string search, int offset, uint? bookId)
+    {
+        var books = await _bookRepository.SearchLoanCatalogAsync(search, offset, bookId);
+        return books.Select(book => new BookDto
+        {
+            Id = (int)book.Id,
+            Title = book.Title,
+            ISBN = book.Isbn,
+            Publisher = book.Publisher,
+            AvailableCopies = book.AvailableCopies,
+            IsActive = true
+        }).ToList();
+    }
+
     public async Task<IEnumerable<BookDto>> GetAllAsync()
     {
         var books =
