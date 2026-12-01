@@ -120,4 +120,17 @@ public class UserService : IUserService
             Username = u.Username
         });
     }
+
+    public async Task<IReadOnlyList<UserListDto>> SearchReadersAsync(
+        string search, int offset, int? readerId)
+    {
+        var users = await _userRepository.SearchReadersAsync(search, offset, readerId);
+        return users.Select(u => new UserListDto
+        {
+            Id = u.Id,
+            FirstName = u.FirstName,
+            LastName = u.LastName,
+            Username = u.Username
+        }).ToList();
+    }
 }

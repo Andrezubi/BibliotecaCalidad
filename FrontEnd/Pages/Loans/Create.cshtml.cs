@@ -23,7 +23,7 @@ public class CreateModel : AuthorizedPageModel
     }
 
     public List<BookDto> Books { get; set; } = new();
-    public List<UserListDto> Borrowers { get; set; } = new();
+    public UserListDto? SelectedReader { get; private set; }
 
     [BindProperty]
     public int SelectedBorrowerId { get; set; }
@@ -39,7 +39,7 @@ public class CreateModel : AuthorizedPageModel
             return RedirectToPage("/AccessDenied");
 
         Books = await _bookService.GetAllAsync();
-        Borrowers = await _userService.GetReadersAsync();
+        await LoadSelectedReaderAsync();
 
         return Page();
     }
@@ -53,7 +53,7 @@ public class CreateModel : AuthorizedPageModel
         {
             ErrorMessage = "Seleccione un lector y al menos un libro.";
             Books = await _bookService.GetAllAsync();
-            Borrowers = await _userService.GetReadersAsync();
+            await LoadSelectedReaderAsync();
             return Page();
         }
 
@@ -63,11 +63,38 @@ public class CreateModel : AuthorizedPageModel
         {
             ErrorMessage = message;
             Books = await _bookService.GetAllAsync();
-            Borrowers = await _userService.GetReadersAsync();
+            await LoadSelectedReaderAsync();
             return Page();
         }
 
         TempData["Success"] = "Préstamo creado correctamente.";
         return RedirectToPage("/Loans/Index");
+    }
+
+    public async Task<IActionResult> OnGetReadersAsync(string? q, int page = 0)
+    {
+        if (!IsInAnyRole("Admin", "Librarian"))
+            return new StatusCodeResult(403);
+        if (page < 0 || page > 1000000)
+            return new BadRequestResult();
+        try
+        {
+            var result = await _userService.SearchReadersAsync(q ?? string.Empty, page);
+            return new JsonResult(result);
+        }
+        catch (HttpRequestException)
+        {
+            return new StatusCodeResult(502);
+        }
+    }
+
+    private async Task LoadSelectedReaderAsync()
+    {
+        if (SelectedBorrowerId > 0 && SelectedBorrowerId <= ushort.MaxValue)
+        {
+            var result = await _userService.SearchReadersAsync(
+                string.Empty, readerId: SelectedBorrowerId);
+            SelectedReader = result.Items.FirstOrDefault();
+        }
     }
 }

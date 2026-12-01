@@ -31,95 +31,38 @@
             <!-- ============================= -->
 
             <div class="mb-4">
-
-                <label for="readerSearch"
-                       class="form-label fw-semibold">
-                    Buscar lector
-                </label>
-
-                <div class="input-group mb-3">
-
-                    <span class="input-group-text">
-                        <i class="bi bi-search"></i>
-                    </span>
-
-                    <input type="search"
-                           id="readerSearch"
-                           class="form-control"
-                           placeholder="Buscar por nombre, apellido o usuario..."
-                           autocomplete="off" />
-
-                </div>
-
-                <div class="d-flex justify-content-between
-                    align-items-center mb-2">
-
-                    <label class="form-label fw-semibold mb-0">
-                        Seleccionar lector
-                    </label>
-
-                    <span class="badge bg-secondary"
-                          id="readerCount">
-                    </span>
-
-                </div>
-
-                <p class="text-muted small mb-2">
-                    Se muestran todos los lectores activos, incluso si ya tienen préstamos o multas pendientes.
-                </p>
-
-                <div id="readersContainer"
-                     class="border rounded p-3"
-                     style="max-height:280px; overflow-y:auto;">
-
-                    @foreach (var reader in Model.Borrowers)
-                    {
-                        <div class="form-check mb-2 reader-option"
-                             data-search="@($"{reader.FirstName} {reader.LastName} {reader.Username}")">
-
-                            <input class="form-check-input reader-radio"
-                                   type="radio"
-                                   name="SelectedBorrowerId"
-                                   value="@reader.Id"
-                                   id="reader_@reader.Id"
-                                   checked="@(Model.SelectedBorrowerId == reader.Id)"
-                                   data-name="@($"{reader.FirstName} {reader.LastName}")" />
-
-                            <label class="form-check-label"
-                                   for="reader_@reader.Id">
-
-                                <span class="fw-semibold">
-                                    @reader.FirstName @reader.LastName
-                                </span>
-
-                                <span class="text-muted small">
-                                    (@reader.Username)
-                                </span>
-
-                            </label>
-
+                <label for="readerSearch" class="form-label fw-semibold">Buscar lector</label>
+                <div id="readerPicker" class="position-relative">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" id="readerSearch" class="form-control"
+                               placeholder="Buscar por nombre, apellido o usuario..."
+                               autocomplete="off" aria-controls="readerDropdown"
+                               aria-expanded="false"
+                               value="@(Model.SelectedReader == null ? "" : $"{Model.SelectedReader.FirstName} {Model.SelectedReader.LastName}")" />
+                    </div>
+                    <div id="readerDropdown" hidden
+                         class="position-absolute start-0 end-0 bg-white border rounded shadow-sm p-2"
+                         style="z-index:1050; top:100%;" data-state="idle">
+                        <div id="readerLoading" class="small text-muted p-2" hidden>Buscando lectores...</div>
+                        <div id="readersContainer" class="overflow-auto" style="max-height:240px;"></div>
+                        <div id="readerSearchEmpty" class="small text-muted p-2" hidden>No se encontraron lectores.</div>
+                        <div id="readerSearchError" class="small text-danger p-2" hidden>No se pudo buscar. Vuelva a intentarlo.</div>
+                        <div id="readerPager" class="border-top pt-2 mt-2" hidden>
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <button type="button" id="readerPrevious" class="btn btn-sm btn-outline-secondary">Anterior</button>
+                                <small id="readerCount" class="text-muted" aria-live="polite"></small>
+                                <button type="button" id="readerNext" class="btn btn-sm btn-outline-secondary">Siguiente</button>
+                            </div>
                         </div>
-                    }
-
+                    </div>
                 </div>
-
-                <div id="readerSearchEmpty"
-                     class="text-muted small mt-2"
-                     style="display:none;">
-                    No se encontraron lectores.
-                </div>
-
+                <input type="hidden" id="selectedReaderId" name="SelectedBorrowerId"
+                       value="@(Model.SelectedReader?.Id ?? 0)" />
                 <div class="mt-2">
-                    <small class="text-muted">
-                        Lector seleccionado:
-                    </small>
-
-                    <span id="selectedReaderSummary"
-                          class="fw-semibold">
-                        Ninguno
-                    </span>
+                    <small class="text-muted">Lector seleccionado:</small>
+                    <span id="selectedReaderSummary" class="fw-semibold">@(Model.SelectedReader == null ? "Ninguno" : $"{Model.SelectedReader.FirstName} {Model.SelectedReader.LastName}")</span>
                 </div>
-
             </div>
 
             <hr class="my-4" />
@@ -288,86 +231,131 @@
             // BUSCADOR DE LECTORES
             // ============================================
 
-            const readerSearch =
-                document.getElementById('readerSearch');
+            const readerSearch = document.getElementById('readerSearch');
+            const picker = document.getElementById('readerPicker');
+            const dropdown = document.getElementById('readerDropdown');
+            const readers = document.getElementById('readersContainer');
+            const readerId = document.getElementById('selectedReaderId');
+            const readerSummary = document.getElementById('selectedReaderSummary');
+            const readerEmpty = document.getElementById('readerSearchEmpty');
+            const readerError = document.getElementById('readerSearchError');
+            const readerLoading = document.getElementById('readerLoading');
+            const readerPager = document.getElementById('readerPager');
+            const readerPrevious = document.getElementById('readerPrevious');
+            const readerNext = document.getElementById('readerNext');
+            const readerCount = document.getElementById('readerCount');
+            let readerPage = 0, readerQuery = '', readerTimer, request, requestId = 0;
 
-            const readerOptions =
-                document.querySelectorAll('.reader-option');
-
-            const readerRadios =
-                document.querySelectorAll('.reader-radio');
-
-            const readerSearchEmpty =
-                document.getElementById('readerSearchEmpty');
-
-            const selectedReaderSummary =
-                document.getElementById('selectedReaderSummary');
-
-            const readerCount =
-                document.getElementById('readerCount');
-
-            function filterReaders() {
-
-                const search =
-                    normalizeText(readerSearch.value);
-
-                let visibleCount = 0;
-
-                readerOptions.forEach(function (option) {
-
-                    const text =
-                        normalizeText(option.dataset.search || '');
-
-                    const matches = text.includes(search);
-
-                    option.style.display =
-                        matches ? '' : 'none';
-
-                    if (matches) {
-                        visibleCount++;
-                    }
-
-                });
-
-                readerCount.textContent =
-                    visibleCount + ' lectores';
-
-                readerSearchEmpty.style.display =
-                    visibleCount === 0
-                        ? 'block'
-                        : 'none';
+            function closeReaders() {
+                clearTimeout(readerTimer);
+                requestId++;
+                request?.abort();
+                dropdown.hidden = true;
+                readerSearch.setAttribute('aria-expanded', 'false');
             }
 
-            function updateSelectedReader() {
+            function prepareReaders() {
+                clearTimeout(readerTimer);
+                requestId++;
+                request?.abort();
+                dropdown.hidden = false;
+                readerSearch.setAttribute('aria-expanded', 'true');
+                dropdown.dataset.state = 'loading';
+                readers.replaceChildren();
+                readerEmpty.hidden = true;
+                readerError.hidden = true;
+                readerPager.hidden = true;
+                readerLoading.hidden = false;
+            }
 
-                const selected =
-                    document.querySelector('.reader-radio:checked');
-
-                if (selected) {
-
-                    selectedReaderSummary.textContent =
-                        selected.dataset.name;
-
-                } else {
-
-                    selectedReaderSummary.textContent =
-                        'Ninguno';
-
+            async function fetchReaders() {
+                const current = ++requestId;
+                request = new AbortController();
+                try {
+                    const url = new URL(window.location.href);
+                    url.search = '';
+                    url.searchParams.set('handler', 'Readers');
+                    url.searchParams.set('q', readerQuery);
+                    url.searchParams.set('page', String(readerPage));
+                    const response = await fetch(url, { signal: request.signal });
+                    if (!response.ok) throw new Error('Error de busqueda');
+                    const result = await response.json();
+                    if (current !== requestId) return;
+                    const items = result.items || [];
+                    for (const item of items) {
+                        const name = `${item.firstName} ${item.lastName}`;
+                        const option = document.createElement('div');
+                        option.className = 'reader-option form-check px-4 py-2 border-bottom';
+                        const radio = document.createElement('input');
+                        radio.type = 'radio';
+                        radio.name = 'readerChoice';
+                        radio.className = 'form-check-input reader-radio';
+                        radio.id = `reader_${item.id}`;
+                        radio.value = String(item.id);
+                        radio.dataset.name = name;
+                        radio.checked = readerId.value === radio.value;
+                        const label = document.createElement('label');
+                        label.className = 'form-check-label w-100';
+                        label.htmlFor = radio.id;
+                        label.textContent = `${name} (${item.username})`;
+                        function selectReader() {
+                            readerId.value = radio.value;
+                            readerSummary.textContent = name;
+                            readerSearch.value = name;
+                            closeReaders();
+                        }
+                        radio.addEventListener('change', selectReader);
+                        radio.addEventListener('click', () => { if (radio.checked) selectReader(); });
+                        option.append(radio, label);
+                        readers.append(option);
+                    }
+                    readerEmpty.hidden = items.length !== 0;
+                    readerPager.hidden = items.length === 0 && readerPage === 0;
+                    readerPrevious.disabled = readerPage === 0;
+                    readerNext.disabled = !result.hasMore;
+                    readerCount.textContent = `Pagina ${readerPage + 1} · ${items.length} lectores`;
+                    dropdown.dataset.state = 'ready';
+                } catch (error) {
+                    if (current !== requestId) return;
+                    readerError.hidden = false;
+                    dropdown.dataset.state = 'error';
+                } finally {
+                    if (current === requestId) readerLoading.hidden = true;
                 }
             }
 
-            readerSearch.addEventListener(
-                'input',
-                filterReaders
-            );
-
-            readerRadios.forEach(function (radio) {
-
-                radio.addEventListener(
-                    'change',
-                    updateSelectedReader
-                );
-
+            function openReaders() {
+                if (!dropdown.hidden) return;
+                readerQuery = readerId.value !== '0' ? '' : readerSearch.value.trim();
+                readerPage = 0;
+                prepareReaders();
+                fetchReaders();
+            }
+            readerSearch.addEventListener('focus', openReaders);
+            readerSearch.addEventListener('click', openReaders);
+            readerSearch.addEventListener('input', () => {
+                readerId.value = '0';
+                readerSummary.textContent = 'Ninguno';
+                readerQuery = readerSearch.value.trim();
+                readerPage = 0;
+                prepareReaders();
+                readerTimer = setTimeout(fetchReaders, 300);
+            });
+            readerPrevious.addEventListener('click', () => {
+                if (readerPage === 0) return;
+                readerPage--; prepareReaders(); fetchReaders();
+            });
+            readerNext.addEventListener('click', () => {
+                readerPage++; prepareReaders(); fetchReaders();
+            });
+            document.addEventListener('pointerdown', event => {
+                if (!picker.contains(event.target)) closeReaders();
+            });
+            picker.addEventListener('keydown', event => {
+                if (event.key === 'Escape') closeReaders();
+            });
+            picker.addEventListener('focusout', event => {
+                if (event.relatedTarget && !picker.contains(event.relatedTarget)) closeReaders();
             });
 
             // ============================================
@@ -475,8 +463,6 @@
             // INICIALIZAR
             // ============================================
 
-            filterReaders();
-            updateSelectedReader();
             filterBooks();
             updateCheckboxes();
 
