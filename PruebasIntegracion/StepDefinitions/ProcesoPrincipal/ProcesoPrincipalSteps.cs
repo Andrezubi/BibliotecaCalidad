@@ -240,6 +240,57 @@ public sealed class ProcesoPrincipalSteps
         });
     }
 
+    [Then("las copias deben volver a estar disponibles y el préstamo debe completarse sin generar multas")]
+    public async Task ThenLasCopiasDebenVolverAEstarDisponiblesYElPrestamoDebeCompletarseSinMultas()
+    {
+        Assert.NotNull(_loanId);
+        Assert.Equal(_copies.Count, _returnResults.Count);
+
+        // Verificar que no se generen multas
+        foreach (var result in _returnResults)
+        {
+            Assert.False(
+                result.HasFine,
+                "La devolución dentro del plazo no debe generar multas.");
+
+            Assert.Equal(0, result.OverdueDays);
+            Assert.Equal(0m, result.Amount);
+        }
+
+        await using var db =
+            TestDatabaseHelper.CreateDbContext(_connectionString);
+
+        // Verificar que las copias vuelvan a estar disponibles
+        foreach (var copy in _copies)
+        {
+            var copyInDb = await db.Copies
+                .FirstOrDefaultAsync(c => c.Id == copy.Id);
+
+            Assert.NotNull(copyInDb);
+            Assert.Equal((byte)1, copyInDb!.StatusId);
+        }
+
+        // Verificar que el préstamo esté completado
+        var loan = await db.Loans
+            .Include(l => l.Loanitems)
+            .FirstOrDefaultAsync(l => l.Id == (uint)_loanId!.Value);
+
+        Assert.NotNull(loan);
+        Assert.Equal("Completed", loan!.Status);
+        Assert.Equal(_copies.Count, loan.Loanitems.Count);
+
+        Assert.All(
+            loan.Loanitems,
+            item => Assert.Equal("Returned", item.Status));
+
+        // Verificar que no existan multas asociadas
+        var fines = await db.Fines
+            .Where(f => f.LoanId == (uint)_loanId!.Value)
+            .ToListAsync();
+
+        Assert.Empty(fines);
+    }
+
     [When("se registra la devolución de los libros dentro del plazo")]
     public async Task WhenSeRegistraLaDevolucionDeLosLibrosDentroDelPlazo()
     {
