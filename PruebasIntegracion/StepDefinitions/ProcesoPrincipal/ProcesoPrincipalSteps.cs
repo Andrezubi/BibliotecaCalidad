@@ -7,10 +7,10 @@ using Microsoft.Extensions.Configuration;
 using PruebasIntegracion.Support;
 using Xunit;
 
-namespace PruebasIntegracion.StepDefinitions.ProcesoPrincipal;
+namespace PruebasIntegracion.StepDefinitions;
 
 [Binding]
-public sealed class ProcesoPrincipalStepDefinitions
+public sealed class ProcesoPrincipalSteps
 {
     private readonly IConfiguration _configuration;
     private readonly string _connectionString;
@@ -22,7 +22,7 @@ public sealed class ProcesoPrincipalStepDefinitions
     private int? _loanId;
     private readonly List<ReturnResultDto> _returnResults = new();
 
-    public ProcesoPrincipalStepDefinitions()
+    public ProcesoPrincipalSteps()
     {
         _configuration = TestDatabaseHelper.BuildConfiguration();
         _connectionString = TestDatabaseHelper.GetConnectionString(_configuration);
@@ -121,6 +121,11 @@ public sealed class ProcesoPrincipalStepDefinitions
             _copies.Add(copy);
         }
     }
+    [Given("existe 1 libro con al menos una copia disponible")]
+    public async Task GivenExisteUnLibroConAlMenosUnaCopiaDisponible()
+    {
+        await GivenExistenLibrosConAlMenosUnaCopiaDisponibleCadaUno(1);
+    }
 
     [When("registro un préstamo para el lector con los {int} libros")]
     public async Task WhenRegistroUnPrestamoParaElLectorConLosLibros(int cantidadLibros)
@@ -142,6 +147,11 @@ public sealed class ProcesoPrincipalStepDefinitions
         Assert.True(success, $"El préstamo debió registrarse sin errores. Error: {error}");
         Assert.NotNull(loanId);
         _loanId = loanId;
+    }
+    [When("registro un préstamo para el lector con 1 libro")]
+    public async Task WhenRegistroUnPrestamoParaElLectorConUnLibro()
+    {
+        await WhenRegistroUnPrestamoParaElLectorConLosLibros(1);
     }
 
     [Then("el préstamo debe crearse correctamente y las copias deben quedar en estado prestado")]
@@ -228,6 +238,92 @@ public sealed class ProcesoPrincipalStepDefinitions
             Assert.Equal("Pending", fine.Status);
             Assert.True(fine.Amount > 0);
         });
+    }
+
+    [Then("las copias deben volver a estar disponibles y el préstamo debe completarse sin generar multas")]
+    public async Task ThenLasCopiasDebenVolverAEstarDisponiblesYElPrestamoDebeCompletarseSinMultas()
+    {
+        Assert.NotNull(_loanId);
+        Assert.Equal(_copies.Count, _returnResults.Count);
+
+        // Verificar que no se generen multas
+        foreach (var result in _returnResults)
+        {
+            Assert.False(
+                result.HasFine,
+                "La devolución dentro del plazo no debe generar multas.");
+
+            Assert.Equal(0, result.OverdueDays);
+            Assert.Equal(0m, result.Amount);
+        }
+
+        await using var db =
+            TestDatabaseHelper.CreateDbContext(_connectionString);
+
+        // Verificar que las copias vuelvan a estar disponibles
+        foreach (var copy in _copies)
+        {
+            var copyInDb = await db.Copies
+                .FirstOrDefaultAsync(c => c.Id == copy.Id);
+
+            Assert.NotNull(copyInDb);
+            Assert.Equal((byte)1, copyInDb!.StatusId);
+        }
+
+        // Verificar que el préstamo esté completado
+        var loan = await db.Loans
+            .Include(l => l.Loanitems)
+            .FirstOrDefaultAsync(l => l.Id == (uint)_loanId!.Value);
+
+        Assert.NotNull(loan);
+        Assert.Equal("Completed", loan!.Status);
+        Assert.Equal(_copies.Count, loan.Loanitems.Count);
+
+        Assert.All(
+            loan.Loanitems,
+            item => Assert.Equal("Returned", item.Status));
+
+        // Verificar que no existan multas asociadas
+        var fines = await db.Fines
+            .Where(f => f.LoanId == (uint)_loanId!.Value)
+            .ToListAsync();
+
+        Assert.Empty(fines);
+    }
+
+    [When("se registra la devolución de los libros dentro del plazo")]
+    public async Task WhenSeRegistraLaDevolucionDeLosLibrosDentroDelPlazo()
+    {
+        Assert.NotNull(_loanId);
+
+        await using (var dbCheck =
+            TestDatabaseHelper.CreateDbContext(_connectionString))
+        {
+            var loan = await dbCheck.Loans
+                .FirstOrDefaultAsync(l => l.Id == (uint)_loanId!.Value);
+
+            Assert.NotNull(loan);
+
+            Assert.True(
+                loan!.DueDate >= DateTime.Now,
+                "El préstamo debe encontrarse dentro del plazo de devolución.");
+        }
+
+        foreach (var copy in _copies)
+        {
+            await using var db =
+                TestDatabaseHelper.CreateDbContext(_connectionString);
+
+            var loanRepo = new LoanRepository(db);
+            var loanService = new LoanService(loanRepo, _configuration);
+
+            var result = await loanService.RegisterReturnAsync(
+                copy.Id,
+                confirm: true);
+
+            Assert.NotNull(result);
+            _returnResults.Add(result!);
+        }
     }
 
     [AfterScenario]

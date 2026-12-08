@@ -31,7 +31,7 @@ namespace PruebasIntegracion.Features.ProcesoPrincipal
                 "bles),\r\n  devolución atrasada de los libros prestados y generación automática de" +
                 " multa.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
-#line 1 "ProcesoPrincipal.feature"
+#line 1 "PrestamoDevolucionMulta.feature"
 #line hidden
         
         public ProcesoPrincipalDePrestamoDevolucionYMultaFeature(ProcesoPrincipalDePrestamoDevolucionYMultaFeature.FixtureData fixtureData, Xunit.ITestOutputHelper testOutputHelper)
@@ -117,7 +117,7 @@ namespace PruebasIntegracion.Features.ProcesoPrincipal
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/ProcesoPrincipal/ProcesoPrincipal.feature.ndjson", 3);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/ProcesoPrincipal/PrestamoDevolucionMulta.feature.ndjson", 5);
         }
         
         async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
@@ -188,6 +188,102 @@ namespace PruebasIntegracion.Features.ProcesoPrincipal
 #line 15
     await testRunner.ThenAsync("las copias deben volver a estar disponibles, el préstamo debe completarse y se de" +
                         "be generar la multa correspondiente", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Préstamo de un libro y devolución dentro del plazo")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Proceso Principal de Préstamo, Devolución y Multa")]
+        [global::Xunit.TraitAttribute("Description", "Préstamo de un libro y devolución dentro del plazo")]
+        public async global::System.Threading.Tasks.Task PrestamoDeUnLibroYDevolucionDentroDelPlazo()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "1";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Préstamo de un libro y devolución dentro del plazo", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 19
+    this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 6
+  await this.FeatureBackgroundAsync();
+#line hidden
+#line 20
+        await testRunner.GivenAsync("que existe un lector activo sin préstamos pendientes", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 21
+        await testRunner.AndAsync("existe 1 libro con al menos una copia disponible", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 22
+        await testRunner.WhenAsync("registro un préstamo para el lector con 1 libro", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 23
+        await testRunner.ThenAsync("el préstamo debe crearse correctamente y las copias deben quedar en estado presta" +
+                        "do", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+#line 24
+        await testRunner.WhenAsync("se registra la devolución de los libros dentro del plazo", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 25
+        await testRunner.ThenAsync("las copias deben volver a estar disponibles y el préstamo debe completarse sin ge" +
+                        "nerar multas", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Préstamo de dos libros y devolución dentro del plazo")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Proceso Principal de Préstamo, Devolución y Multa")]
+        [global::Xunit.TraitAttribute("Description", "Préstamo de dos libros y devolución dentro del plazo")]
+        public async global::System.Threading.Tasks.Task PrestamoDeDosLibrosYDevolucionDentroDelPlazo()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "2";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Préstamo de dos libros y devolución dentro del plazo", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 29
+    this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 6
+  await this.FeatureBackgroundAsync();
+#line hidden
+#line 30
+        await testRunner.GivenAsync("que existe un lector activo sin préstamos pendientes", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 31
+        await testRunner.AndAsync("existen 2 libros con al menos una copia disponible cada uno", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 32
+        await testRunner.WhenAsync("registro un préstamo para el lector con los 2 libros", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 33
+        await testRunner.ThenAsync("el préstamo debe crearse correctamente y las copias deben quedar en estado presta" +
+                        "do", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+#line 34
+        await testRunner.WhenAsync("se registra la devolución de los libros dentro del plazo", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 35
+        await testRunner.ThenAsync("las copias deben volver a estar disponibles y el préstamo debe completarse sin ge" +
+                        "nerar multas", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
