@@ -10,8 +10,14 @@ using Xunit;
 namespace PruebasIntegracion.StepDefinitions.Autores;
 
 [Binding]
-public sealed class AutoresStepDefinitions
+[Scope(Tag = "autores")]
+public sealed class AutoresSteps
 {
+    // xUnit puede ejecutar Features distintas en paralelo. Evitar que Insert y
+    // Update compitan por el mismo par de nombre/apellido en la BD de pruebas.
+    private static readonly SemaphoreSlim AuthorScenarioGate = new(1, 1);
+    private bool _gateAcquired;
+    private int _pairCountBefore;
     private readonly string _connectionString;
     private readonly List<uint> _createdAuthorIds = new();
 
@@ -23,10 +29,13 @@ public sealed class AutoresStepDefinitions
     private string _originalFirstName = string.Empty;
     private string _originalLastName = string.Empty;
 
-    public AutoresStepDefinitions()
+    public AutoresSteps()
     {
         var configuration = TestDatabaseHelper.BuildConfiguration();
         _connectionString = TestDatabaseHelper.GetConnectionString(configuration);
+        var database = new MySqlConnector.MySqlConnectionStringBuilder(_connectionString).Database;
+        if (!string.Equals(database, "biblioteca_test", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Las pruebas de autores requieren la base de datos biblioteca_test.");
     }
 
     private AuthorService CreateService(LibraryDbcontext db)
@@ -213,6 +222,8 @@ public sealed class AutoresStepDefinitions
         Assert.NotNull(_authorsList);
         var list = _authorsList!.ToList();
         Assert.NotEmpty(list);
+        Assert.NotNull(_authorResult);
+        Assert.Contains(list, a => a.Id == _authorResult!.Id);
         Assert.All(list, a => Assert.True(a.IsActive));
     }
 
@@ -246,20 +257,201 @@ public sealed class AutoresStepDefinitions
         Assert.False(rawAuthor!.IsActive);
     }
 
-    [AfterScenario]
+    // -------------------------
+    // PAIRWISE: INSERT + UPDATE
+    // -------------------------
+    [BeforeScenario("autores")]
+    public async Task SerializeAuthorScenarioAsync()
+    {
+        await AuthorScenarioGate.WaitAsync();
+        _gateAcquired = true;
+    }
+
+    // Los tokens evitan que Gherkin recorte espacios en las celdas Examples.
+    // null se pasa realmente al servicio, no como la cadena "null".
+    private static string? DecodePairwiseValue(string value) => value switch
+    {
+        "[null]" => null,
+        "[vacio]" => string.Empty,
+        "A*49" => new string('A', 49),
+        "A*50" => new string('A', 50),
+        "A*51" => new string('A', 51),
+        _ => value.Replace("[espacio]", " ", StringComparison.Ordinal)
+    };
+
+    [Given("que preparo los datos Pairwise de autor con nombre {string} y apellido {string}")]
+    public void GivenPairwiseData(string nombre, string apellido)
+    {
+        _authorDto = new CreateAuthorDto
+        {
+            // El null es intencional para comprobar entradas inválidas en el servicio.
+            FirstName = DecodePairwiseValue(nombre)!,
+            LastName = DecodePairwiseValue(apellido)!
+        };
+    }
+
+    private (string FirstName, string LastName) ExpectedPair()
+    {
+        Assert.NotNull(_authorDto);
+        return (_authorDto!.FirstName?.Trim() ?? string.Empty,
+                _authorDto.LastName?.Trim() ?? string.Empty);
+    }
+
+    private async Task<int> CountPairAsync(LibraryDbcontext db)
+    {
+        var (first, last) = ExpectedPair();
+        return await db.Authors.AsNoTracking().CountAsync(a =>
+            a.FirstName == first && a.LastName == last);
+    }
+
+    private async Task AssertNoActiveDuplicateAsync(LibraryDbcontext db, uint? excludeId = null)
+    {
+        var (first, last) = ExpectedPair();
+        // Solo es una precondición para pares que podrían ser válidos.
+        // No borrar ni modificar datos existentes para forzar una prueba a pasar.
+        if (first.Length is < 1 or > 50 || last.Length is < 1 or > 50)
+            return;
+
+        var query = db.Authors.AsNoTracking().Where(a =>
+            a.IsActive == true && a.FirstName == first && a.LastName == last);
+        if (excludeId is uint id)
+            query = query.Where(a => a.Id != id);
+        var exists = await query.AnyAsync();
+        Assert.False(exists,
+            $"Ya existe un autor activo con el par '{first}' / '{last}' en biblioteca_test. " +
+            "Usa una base de pruebas sin esos datos preexistentes.");
+    }
+
+    [When("ejecuto el registro Pairwise del autor")]
+    public async Task WhenPairwiseInsert()
+    {
+        Assert.NotNull(_authorDto);
+        await using var db = TestDatabaseHelper.CreateDbContext(_connectionString);
+        await AssertNoActiveDuplicateAsync(db);
+        _pairCountBefore = await CountPairAsync(db);
+        var service = CreateService(db);
+        try
+        {
+            _authorResult = await service.CreateAsync(_authorDto!);
+            _createdAuthorIds.Add(_authorResult.Id);
+        }
+        catch (BookValidationException ex)
+        {
+            _capturedException = ex;
+        }
+    }
+
+    private void AssertPairwiseValidation(string errores)
+    {
+        var ex = Assert.IsType<BookValidationException>(_capturedException);
+        var expected = errores.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        var actual = ex.Errors.Keys.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        Assert.Equal(expected, actual);
+        Assert.All(ex.Errors.Values, messages => Assert.NotEmpty(messages));
+    }
+
+    [Then("el registro Pairwise debe ser {string} con errores {string}")]
+    public async Task ThenPairwiseInsert(string resultado, string errores)
+    {
+        await using var db = TestDatabaseHelper.CreateDbContext(_connectionString);
+        if (resultado == "Aceptado")
+        {
+            Assert.Equal("ninguno", errores);
+            Assert.Null(_capturedException);
+            Assert.NotNull(_authorResult);
+            Assert.True(_authorResult!.Id > 0);
+            var stored = await db.Authors.AsNoTracking()
+                .SingleOrDefaultAsync(a => a.Id == _authorResult.Id);
+            Assert.NotNull(stored);
+            var (first, last) = ExpectedPair();
+            Assert.Equal(first, stored!.FirstName);
+            Assert.Equal(last, stored.LastName);
+            Assert.True(stored.IsActive);
+            Assert.Equal(_pairCountBefore + 1, await CountPairAsync(db));
+        }
+        else
+        {
+            Assert.Equal("Rechazado", resultado);
+            AssertPairwiseValidation(errores);
+            Assert.Null(_authorResult);
+            Assert.Equal(_pairCountBefore, await CountPairAsync(db));
+        }
+    }
+
+    [When("ejecuto la actualización Pairwise del autor")]
+    public async Task WhenPairwiseUpdate()
+    {
+        Assert.NotNull(_authorDto);
+        Assert.NotNull(_authorResult);
+        var id = _authorResult!.Id;
+        await using var db = TestDatabaseHelper.CreateDbContext(_connectionString);
+        await AssertNoActiveDuplicateAsync(db, id);
+        var service = CreateService(db);
+        try
+        {
+            var updated = await service.UpdateAsync(id, _authorDto!);
+            Assert.NotNull(updated);
+            Assert.Equal(id, updated!.Id);
+            _authorResult = updated;
+        }
+        catch (BookValidationException ex)
+        {
+            _capturedException = ex;
+        }
+    }
+
+    [Then("la actualización Pairwise debe ser {string} con errores {string}")]
+    public async Task ThenPairwiseUpdate(string resultado, string errores)
+    {
+        Assert.NotNull(_authorResult);
+        await using var db = TestDatabaseHelper.CreateDbContext(_connectionString);
+        var stored = await db.Authors.AsNoTracking()
+            .SingleOrDefaultAsync(a => a.Id == _authorResult!.Id);
+        Assert.NotNull(stored);
+        Assert.True(stored!.IsActive);
+        if (resultado == "Aceptado")
+        {
+            Assert.Equal("ninguno", errores);
+            Assert.Null(_capturedException);
+            var (first, last) = ExpectedPair();
+            Assert.Equal(first, stored.FirstName);
+            Assert.Equal(last, stored.LastName);
+        }
+        else
+        {
+            Assert.Equal("Rechazado", resultado);
+            AssertPairwiseValidation(errores);
+            Assert.Equal(_originalFirstName, stored.FirstName);
+            Assert.Equal(_originalLastName, stored.LastName);
+        }
+    }
+
+    [AfterScenario("autores")]
     public async Task Cleanup()
     {
-        if (_createdAuthorIds.Count == 0) return;
-
-        await using var db = TestDatabaseHelper.CreateDbContext(_connectionString);
-        var authors = await db.Authors
-            .Where(a => _createdAuthorIds.Contains(a.Id))
-            .ToListAsync();
-
-        if (authors.Count > 0)
+        try
         {
-            db.Authors.RemoveRange(authors);
-            await db.SaveChangesAsync();
+            if (_createdAuthorIds.Count == 0) return;
+
+            await using var db = TestDatabaseHelper.CreateDbContext(_connectionString);
+            var authors = await db.Authors
+                .Where(a => _createdAuthorIds.Contains(a.Id))
+                .ToListAsync();
+
+            if (authors.Count > 0)
+            {
+                db.Authors.RemoveRange(authors);
+                await db.SaveChangesAsync();
+            }
+        }
+        finally
+        {
+            if (_gateAcquired)
+            {
+                _gateAcquired = false;
+                AuthorScenarioGate.Release();
+            }
         }
     }
 }
