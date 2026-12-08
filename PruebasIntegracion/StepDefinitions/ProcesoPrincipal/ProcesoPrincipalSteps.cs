@@ -240,6 +240,41 @@ public sealed class ProcesoPrincipalSteps
         });
     }
 
+    [When("se registra la devolución de los libros dentro del plazo")]
+    public async Task WhenSeRegistraLaDevolucionDeLosLibrosDentroDelPlazo()
+    {
+        Assert.NotNull(_loanId);
+
+        await using (var dbCheck =
+            TestDatabaseHelper.CreateDbContext(_connectionString))
+        {
+            var loan = await dbCheck.Loans
+                .FirstOrDefaultAsync(l => l.Id == (uint)_loanId!.Value);
+
+            Assert.NotNull(loan);
+
+            Assert.True(
+                loan!.DueDate >= DateTime.Now,
+                "El préstamo debe encontrarse dentro del plazo de devolución.");
+        }
+
+        foreach (var copy in _copies)
+        {
+            await using var db =
+                TestDatabaseHelper.CreateDbContext(_connectionString);
+
+            var loanRepo = new LoanRepository(db);
+            var loanService = new LoanService(loanRepo, _configuration);
+
+            var result = await loanService.RegisterReturnAsync(
+                copy.Id,
+                confirm: true);
+
+            Assert.NotNull(result);
+            _returnResults.Add(result!);
+        }
+    }
+
     [AfterScenario]
     public async Task Cleanup()
     {
