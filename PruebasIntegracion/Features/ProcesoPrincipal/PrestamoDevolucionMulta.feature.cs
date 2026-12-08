@@ -31,7 +31,7 @@ namespace PruebasIntegracion.Features.ProcesoPrincipal
                 "bles),\r\n  devolución atrasada de los libros prestados y generación automática de" +
                 " multa.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
-#line 1 "ProcesoPrincipal.feature"
+#line 1 "PrestamoDevolucionMulta.feature"
 #line hidden
         
         public ProcesoPrincipalDePrestamoDevolucionYMultaFeature(ProcesoPrincipalDePrestamoDevolucionYMultaFeature.FixtureData fixtureData, Xunit.ITestOutputHelper testOutputHelper)
@@ -117,7 +117,7 @@ namespace PruebasIntegracion.Features.ProcesoPrincipal
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/ProcesoPrincipal/ProcesoPrincipal.feature.ndjson", 3);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/ProcesoPrincipal/PrestamoDevolucionMulta.feature.ndjson", 3);
         }
         
         async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
