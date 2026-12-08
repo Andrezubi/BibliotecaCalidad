@@ -7,10 +7,10 @@ using Microsoft.Extensions.Configuration;
 using PruebasIntegracion.Support;
 using Xunit;
 
-namespace PruebasIntegracion.StepDefinitions.ProcesoPrincipal;
+namespace PruebasIntegracion.StepDefinitions;
 
 [Binding]
-public sealed class ProcesoPrincipalStepDefinitions
+public sealed class ProcesoPrincipalSteps
 {
     private readonly IConfiguration _configuration;
     private readonly string _connectionString;
@@ -22,7 +22,7 @@ public sealed class ProcesoPrincipalStepDefinitions
     private int? _loanId;
     private readonly List<ReturnResultDto> _returnResults = new();
 
-    public ProcesoPrincipalStepDefinitions()
+    public ProcesoPrincipalSteps()
     {
         _configuration = TestDatabaseHelper.BuildConfiguration();
         _connectionString = TestDatabaseHelper.GetConnectionString(_configuration);
@@ -121,6 +121,11 @@ public sealed class ProcesoPrincipalStepDefinitions
             _copies.Add(copy);
         }
     }
+    [Given("existe 1 libro con al menos una copia disponible")]
+    public async Task GivenExisteUnLibroConAlMenosUnaCopiaDisponible()
+    {
+        await GivenExistenLibrosConAlMenosUnaCopiaDisponibleCadaUno(1);
+    }
 
     [When("registro un préstamo para el lector con los {int} libros")]
     public async Task WhenRegistroUnPrestamoParaElLectorConLosLibros(int cantidadLibros)
@@ -142,6 +147,11 @@ public sealed class ProcesoPrincipalStepDefinitions
         Assert.True(success, $"El préstamo debió registrarse sin errores. Error: {error}");
         Assert.NotNull(loanId);
         _loanId = loanId;
+    }
+    [When("registro un préstamo para el lector con 1 libro")]
+    public async Task WhenRegistroUnPrestamoParaElLectorConUnLibro()
+    {
+        await WhenRegistroUnPrestamoParaElLectorConLosLibros(1);
     }
 
     [Then("el préstamo debe crearse correctamente y las copias deben quedar en estado prestado")]
