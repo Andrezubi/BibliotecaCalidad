@@ -99,7 +99,7 @@ public sealed class ProcesoPrincipalSteps
                 Ci = 1000001,
                 FirstName = "Sistema",
                 LastName = "Bibliotecario",
-                Username = "seed_librarian_1",
+                Username = "seed_lib_1",
                 PasswordHash = _librarian.PasswordHash,
                 Role = "Librarian",
                 IsLibraryComputerUser = false,
