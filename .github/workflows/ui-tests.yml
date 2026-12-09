@@ -8,20 +8,6 @@ jobs:
   ui-tests:
     runs-on: ubuntu-latest
 
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: root_password
-          MYSQL_DATABASE: biblioteca_test
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h localhost -uroot -proot_password"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
-
     env:
       ConnectionStrings__LibraryDatabase: "Server=127.0.0.1;Port=3306;Database=biblioteca_test;User=root;Password=root_password;"
       Jwt__Key: "ClaveSuperSeguraParaPruebasCI_BibliotecaCalidad_2026!"
@@ -33,6 +19,23 @@ jobs:
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
+
+      - name: Iniciar MySQL 8.0 (case-insensitive)
+        run: |
+          docker run -d --name mysql-test \
+            -e MYSQL_ROOT_PASSWORD=root_password \
+            -e MYSQL_DATABASE=biblioteca_test \
+            -p 3306:3306 \
+            mysql:8.0 --lower-case-table-names=1
+
+          echo "Esperando a MySQL..."
+          for i in $(seq 1 30); do
+            if docker exec mysql-test mysqladmin ping -h 127.0.0.1 -uroot -proot_password --silent; then
+              echo "MySQL listo."
+              break
+            fi
+            sleep 2
+          done
 
       - name: Configurar .NET 10
         uses: actions/setup-dotnet@v4
