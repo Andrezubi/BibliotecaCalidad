@@ -1,0 +1,91 @@
+name: Pruebas UI (BDD + POM)
+
+on:
+  push:
+    # Se ejecuta al hacer push a cualquier rama
+
+jobs:
+  ui-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_password
+          MYSQL_DATABASE: biblioteca_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      ConnectionStrings__LibraryDatabase: "Server=127.0.0.1;Port=3306;Database=biblioteca_test;User=root;Password=root_password;"
+      Jwt__Key: "ClaveSuperSeguraParaPruebasCI_BibliotecaCalidad_2026!"
+      BackendUrl: "http://localhost:5232"
+      BC_API_URL: "http://localhost:5232"
+      BC_FRONTEND_URL: "http://localhost:5155"
+      BC_HEADLESS: "true"
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restaurar y compilar proyectos
+        run: |
+          dotnet build Backend/Backend.csproj
+          dotnet build FrontEnd/FrontEnd.csproj
+          dotnet build PruebasIntegracion/PruebasIntegracion.csproj
+
+      - name: Instalar Chromium y dependencias de Playwright
+        run: |
+          pwsh PruebasIntegracion/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Levantar Backend y FrontEnd
+        run: |
+          nohup dotnet run --project Backend/Backend.csproj --no-build --launch-profile http > backend.log 2>&1 &
+          nohup dotnet run --project FrontEnd/FrontEnd.csproj --no-build --launch-profile http > frontend.log 2>&1 &
+
+          echo "Esperando a Backend..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:5232/api/Author >/dev/null; then
+              echo "Backend listo."
+              break
+            fi
+            sleep 2
+          done
+
+          echo "Esperando a FrontEnd..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:5155/Auth/Login >/dev/null; then
+              echo "FrontEnd listo."
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Ejecutar pruebas UI (Reqnroll + Playwright + POM)
+        run: |
+          dotnet test PruebasIntegracion/PruebasIntegracion.csproj --no-build \
+            --results-directory ./TestResults_UI \
+            --logger "trx;LogFileName=resultados_ui.trx" \
+            --logger "html;LogFileName=resultados_ui.html"
+
+      - name: Subir reportes y capturas de pantalla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-results
+          path: |
+            TestResults_UI/
+            PruebasIntegracion/bin/Debug/net10.0/Screenshots/
+            backend.log
+            frontend.log
