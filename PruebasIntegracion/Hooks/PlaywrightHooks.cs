@@ -25,6 +25,13 @@ public sealed class PlaywrightHooks
     [BeforeTestRun]
     public static async Task VerifyServicesAndLaunchBrowserAsync()
     {
+        var configuration = TestDatabaseHelper.BuildConfiguration();
+        var connectionString = TestDatabaseHelper.GetConnectionString(configuration);
+        await using (var db = TestDatabaseHelper.CreateDbContext(connectionString))
+        {
+            await db.Database.EnsureCreatedAsync();
+        }
+
         var backendUrl = await ResolveRunningServiceAsync(
             Environment.GetEnvironmentVariable("BC_API_URL"),
             new[] { "https://localhost:7118/api/Author", "http://localhost:5232/api/Author" },
