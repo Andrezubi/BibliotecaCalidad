@@ -39,7 +39,7 @@ public class CategoryService : ICategoryService
         CreateCategoryDto dto)
     {
         var name =
-            dto.Name.Trim();
+            (dto.Name ?? string.Empty).Trim();
 
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -91,7 +91,13 @@ public class CategoryService : ICategoryService
         }
 
         var name =
-            dto.Name.Trim();
+            (dto.Name ?? string.Empty).Trim();
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException(
+                "El nombre de la categoría es obligatorio.");
+        }
 
         if (category.Name != name)
         {

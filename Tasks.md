@@ -1,528 +1,529 @@
-<<<<<<< HEAD
-# TASKS.md — Revisión integral de préstamos, devoluciones y multas
+# TASK: Implementación completa de pruebas UI Based BDD + Gherkin para el CRUD de Categoría mediante Pairwise
 
-## 1. Objetivo principal
+## 1. Objetivo general
 
-Analizar, corregir e integrar profesionalmente todo el flujo de préstamos de libros de Biblioteca Virtual, desde la creación del préstamo hasta la devolución de cada ejemplar y la generación de multas por retraso.
+Implementar todas las pruebas automatizadas correspondientes al CRUD de la tabla `Category` dentro del proyecto `PruebasIntegracion`, utilizando **Behavior Driven Development (BDD), Gherkin y Page Object Model (POM)**.
 
-El objetivo no es únicamente cambiar la apariencia de las pantallas. Se debe comprobar que **el frontend, el backend y la base de datos trabajen de manera coherente**, que los estados se actualicen correctamente y que las multas se calculen y registren cuando corresponda.
+Se deben implementar los escenarios de INSERT y UPDATE utilizando todos los casos definidos en la matriz Pairwise de Categoría, es decir, los 36 casos de prueba para cada operación.
 
-El agente debe revisar el código existente antes de implementar cualquier cambio. Debe reutilizar la arquitectura, los servicios, los repositorios, los DTOs, las entidades, los estilos y los componentes existentes siempre que sea posible.
+Las pruebas deben seguir exactamente la arquitectura, organización, convenciones, tecnologías y metodología que actualmente utiliza el proyecto.
 
-No reconstruir funcionalidades desde cero si ya existen implementaciones que pueden corregirse o ampliarse.
+**IMPORTANTE:** Antes de realizar cualquier modificación, analizar detalladamente el proyecto y revisar cómo están implementadas las pruebas existentes para la tabla `Autor`, ya que deben utilizarse como referencia principal para implementar las pruebas de `Category`.
 
----
-
-## 2. Fase 1 — Inspección completa del proyecto
-
-### 2.1. Backend
-
-- [ ] Revisar la estructura real de carpetas y archivos.
-- [ ] Leer los archivos `Program.cs` y la configuración de inyección de dependencias.
-- [ ] Revisar la configuración de la conexión a la base de datos sin exponer credenciales.
-- [ ] Identificar todos los controladores, servicios, repositorios, interfaces, DTOs, entidades y validadores relacionados con préstamos, devoluciones, ejemplares y multas.
-- [ ] Revisar cómo se crean los préstamos y cómo se asocian los ejemplares prestados.
-- [ ] Revisar cómo se calculan y actualizan los estados de préstamos y ejemplares.
-- [ ] Revisar cómo se registra una devolución y qué campos se actualizan.
-- [ ] Revisar si existe un servicio de multas y cómo se calcula el importe.
-- [ ] Comprobar si la generación de multas está implementada en el backend o si actualmente depende del frontend.
-- [ ] Revisar las validaciones, las transacciones y el manejo de errores.
-- [ ] Comprobar la autenticación y los permisos necesarios para crear préstamos, devolver ejemplares y consultar multas.
-
-### 2.2. Frontend
-
-- [ ] Revisar la estructura real de carpetas y archivos del frontend.
-- [ ] Identificar la pantalla que muestra únicamente los libros prestados y contiene el botón actual de devolución.
-- [ ] Identificar la pantalla del listado general de préstamos.
-- [ ] Identificar la pantalla de detalle que se abre mediante el botón del ojo.
-- [ ] Revisar los archivos `.cshtml` y `.cshtml.cs` de las páginas involucradas.
-- [ ] Revisar los servicios HTTP que consumen la API y los DTOs utilizados.
-- [ ] Comprobar cómo se muestran los estados actuales y cómo se actualizan después de una operación.
-- [ ] Revisar las redirecciones, las notificaciones, las alertas y los mensajes de éxito y error.
-- [ ] Comprobar si la pantalla muestra información desactualizada después de devolver un ejemplar.
-- [ ] Revisar el comportamiento cuando una solicitud falla o la API no responde.
-
-### 2.3. Estilos y estructura visual
-
-Antes de modificar las pantallas, leer y analizar:
-
-- [ ] `wwwroot/css/site.css`.
-- [ ] `_Layout.cshtml` y cualquier layout adicional utilizado por las páginas afectadas.
-- [ ] Las vistas parciales y los componentes compartidos.
-- [ ] Los archivos JavaScript relacionados con formularios, botones, alertas y modales.
-- [ ] Los estilos y componentes de Bootstrap y Bootstrap Icons utilizados en el proyecto.
-- [ ] Las convenciones visuales de las tablas, los botones, las etiquetas de estado, las tarjetas y los formularios.
-
-Toda modificación visual debe mantener la identidad del sistema. Reutilizar los colores, las tipografías, los espacios, los bordes, las sombras y los componentes existentes.
-
-No introducir un diseño diferente para la pantalla de multas ni modificar estilos globales sin revisar sus efectos en las demás páginas.
-
-### 2.4. Base de datos
-
-Revisar el `LibraryDbContext`, las entidades reales, las relaciones, las claves y las restricciones de la base de datos.
-
-Prestar especial atención a:
-
-- `Loan`: información general del préstamo, fechas y estado.
-- `LoanItem`: relación entre el préstamo y cada ejemplar, estado individual y fecha de devolución.
-- `Copy`: ejemplar físico y estado de disponibilidad.
-- `Book`: información del libro.
-- `Fine`: multa asociada al préstamo y al ejemplar.
-- `FinePayment`: pagos de multas, si participan en el flujo actual.
-- `User`: lector y usuario responsable de registrar las operaciones.
-
-Utilizar los nombres y las propiedades que realmente existan en los modelos del proyecto. Los nombres anteriores sirven como guía de inspección, no como autorización para inventar propiedades.
-
-Revisar también las restricciones de unicidad, las claves compuestas y las relaciones entre `Loan`, `LoanItem`, `Copy` y `Fine`.
-
-### Resultado de esta fase
-
-Antes de implementar:
-
-1. Identificar los archivos responsables de cada parte del flujo.
-2. Explicar cómo funciona actualmente la creación de préstamos.
-3. Explicar cómo se actualizan los estados de los préstamos y ejemplares.
-4. Explicar cómo se realiza actualmente la devolución.
-5. Explicar cómo se calculan y guardan las multas.
-6. Identificar los errores encontrados y los archivos que será necesario modificar.
-7. Identificar las reglas de negocio que no estén definidas.
-
-Después de este análisis, proceder con la implementación sin realizar refactorizaciones ajenas a la tarea.
+No se debe inventar una arquitectura nueva ni modificar innecesariamente la estructura existente.
 
 ---
 
-## 3. Fase 2 — Revisar el flujo completo de préstamos
+## 2. Análisis obligatorio del proyecto antes de implementar
 
-Revisar el proceso de principio a fin, no solamente la pantalla de devolución.
+Antes de escribir o modificar código, realizar una revisión completa de la solución.
 
-### 3.1. Creación del préstamo
+### 2.1. Revisar la estructura actual
 
-- [ ] Verificar que el préstamo se registre correctamente.
-- [ ] Verificar que cada ejemplar prestado quede asociado al préstamo correspondiente.
-- [ ] Comprobar que los estados del préstamo, de sus elementos y de los ejemplares sean coherentes.
-- [ ] Comprobar que se registre correctamente la fecha del préstamo y la fecha límite de devolución.
-- [ ] Validar que no se preste un ejemplar que no esté disponible según las reglas del sistema.
-- [ ] Verificar que los errores de persistencia no dejen préstamos incompletos.
-- [ ] Comprobar que los listados y detalles reflejen la información realmente almacenada.
+Inspeccionar detalladamente:
 
-### 3.2. Seguimiento del préstamo
+- El proyecto `PruebasIntegracion`.
+- La carpeta `Features`.
+- La carpeta `StepDefinitions`.
+- Las carpetas y archivos correspondientes a `Autor`.
+- Las carpetas y archivos correspondientes a `Categoría`.
+- Las pruebas del proceso principal.
+- Las configuraciones de BDD y Gherkin.
+- Las configuraciones de Selenium o la herramienta de automatización UI que utilice el proyecto.
+- La implementación actual del patrón Page Object Model.
+- Los archivos de configuración, inicialización y finalización de las pruebas.
+- Los mecanismos actuales de conexión con la base de datos.
+- Los mecanismos de autenticación y navegación utilizados por las pruebas.
 
-- [ ] Revisar cómo se muestran los préstamos activos.
-- [ ] Revisar cómo se determina si un préstamo o ejemplar está vencido.
-- [ ] Comprobar si el estado vencido se calcula al consultar los datos o si necesita una actualización persistente.
-- [ ] Identificar si existen filtros por estado que no reflejan correctamente la información.
-- [ ] Evitar que un ejemplar ya devuelto aparezca como pendiente de devolución.
-- [ ] Evitar que los cambios de estado de un ejemplar afecten incorrectamente a los demás ejemplares del préstamo.
+### 2.2. Utilizar Autor como referencia
 
-### 3.3. Coherencia entre estados
+Revisar especialmente cómo está implementado el CRUD de `Autor`.
 
-Analizar los estados reales del sistema y documentar cómo se relacionan.
+Identificar:
 
-La implementación debe distinguir entre:
+- Cómo están escritos los archivos `.feature`.
+- Cómo están organizados los escenarios Gherkin.
+- Cómo se implementan los Step Definitions.
+- Cómo se utilizan los Page Objects.
+- Cómo se localizan los elementos de la interfaz.
+- Cómo se introducen los datos en los formularios.
+- Cómo se realizan las operaciones INSERT, UPDATE, DELETE y SELECT.
+- Cómo se comprueban los resultados.
+- Cómo se manejan los mensajes de validación.
+- Cómo se preparan los datos antes de ejecutar cada prueba.
+- Cómo se limpian los datos después de cada escenario.
+- Cómo se generan los reportes de ejecución.
 
-- Estado general del préstamo.
-- Estado individual del elemento del préstamo.
-- Estado físico o de disponibilidad del ejemplar.
-- Estado de la multa.
+**La implementación de Categoría debe mantener el mismo estilo y funcionamiento que Autor.**
 
-No asumir que estos estados son intercambiables.
+Si existe un caso similar al que se necesita implementar, reutilizar su lógica y adaptar únicamente lo necesario.
 
-Si la base de datos distingue estados como `Active`, `Overdue`, `Completed`, `Returned` o `Available`, comprobar cuáles corresponden realmente a cada entidad y respetar sus valores permitidos.
+No duplicar innecesariamente código ni introducir mecanismos diferentes a los que ya utiliza el proyecto.
 
-**Regla importante:** devolver un ejemplar no debe marcar automáticamente todos los demás ejemplares del préstamo como devueltos. El estado general del préstamo debe actualizarse según el estado de todos sus elementos y las reglas de negocio existentes.
+### 2.3. Verificar el funcionamiento real de Categoría
 
----
+Antes de implementar los escenarios:
 
-## 4. Fase 3 — Modificar el flujo y las pantallas de devolución
+- Revisar la interfaz de administración de categorías.
+- Identificar los formularios de registro y actualización.
+- Comprobar los nombres de los campos.
+- Identificar los mensajes de validación.
+- Verificar cómo se muestran los errores.
+- Comprobar cómo se identifica una categoría registrada.
+- Verificar cómo funciona la actualización.
+- Comprobar las restricciones reales de la base de datos.
+- Identificar cómo se diferencia una categoría activa de una inactiva.
 
-### 4.1. Primera pantalla: libros prestados
+Las pruebas deben ejecutarse a través de la interfaz de usuario, no directamente mediante consultas SQL o llamadas a los servicios del backend para simular las operaciones.
 
-Actualmente, la pantalla que muestra únicamente los libros prestados tiene un botón de devolución. Esta no debe seguir siendo el lugar desde el que se realiza la devolución.
-
-- [ ] Identificar y retirar el botón de devolución de esta pantalla.
-- [ ] Mantener las demás funcionalidades de la página.
-- [ ] Comprobar si existen otros procesos que dependan del botón actual antes de eliminar su implementación.
-- [ ] No borrar indiscriminadamente los servicios o endpoints que puedan seguir siendo necesarios.
-
-### 4.2. Segunda pantalla: listado de préstamos
-
-Esta pantalla muestra los préstamos registrados y permite abrir el detalle mediante el botón del ojo.
-
-- [ ] Mantener el listado general de préstamos.
-- [ ] Conservar el botón del ojo para acceder al detalle.
-- [ ] Comprobar que se abra el préstamo seleccionado y no otro.
-- [ ] Mantener los filtros, las acciones y los estilos existentes.
-- [ ] Comprobar que el estado que se muestra en el listado coincida con el estado real del préstamo.
-
-### 4.3. Detalle del préstamo
-
-El detalle del préstamo debe convertirse en el punto principal para realizar devoluciones.
-
-- [ ] Mostrar la información del préstamo y los ejemplares que contiene.
-- [ ] Mostrar el libro y el ejemplar correspondiente a cada elemento.
-- [ ] Mostrar la fecha del préstamo y su fecha límite de devolución.
-- [ ] Mostrar el estado individual de cada ejemplar.
-- [ ] Mostrar la fecha de devolución cuando corresponda.
-- [ ] Añadir un botón **Devolver** al lado de cada ejemplar que todavía pueda devolverse.
-- [ ] No mostrar el botón de devolución para ejemplares ya devueltos.
-- [ ] No mostrar el botón para elementos que no admitan devolución según las reglas del sistema.
-- [ ] Mantener la coherencia visual con el resto de las pantallas.
-
-### 4.4. Comportamiento después de devolver
-
-Después de confirmar una devolución, la pantalla debe reflejar inmediatamente el resultado real de la operación.
-
-- [ ] Actualizar o recargar los datos del detalle del préstamo.
-- [ ] Cambiar el estado del ejemplar devuelto.
-- [ ] Hacer que el botón **Devolver** desaparezca para ese ejemplar.
-- [ ] Mostrar una etiqueta o estado de devolución utilizando los componentes existentes.
-- [ ] Actualizar el estado general del préstamo si corresponde.
-- [ ] Actualizar los datos de la lista de préstamos cuando el usuario regrese a ella.
-- [ ] Evitar que el usuario tenga que cerrar sesión, recargar manualmente toda la aplicación o navegar por varias páginas para ver los cambios.
-
-El botón debe desaparecer como consecuencia de que el backend haya confirmado la devolución y el frontend haya recibido el estado actualizado. No debe desaparecer definitivamente si la operación falla.
+Se puede utilizar la base de datos para preparar o verificar información cuando corresponda, siguiendo los mecanismos existentes en el proyecto.
 
 ---
 
-## 5. Fase 4 — Gestión de estados activos y vencidos
+## 3. Estructura de carpetas que se debe conservar
 
-Revisar el funcionamiento de los estados `Active` y `Overdue` o sus equivalentes reales.
+Mantener la organización actual del proyecto.
 
-### Comportamiento requerido
+La estructura de referencia es:
 
-- [ ] Un ejemplar prestado y pendiente de devolución debe aparecer como activo cuando todavía está dentro del plazo.
-- [ ] Cuando su fecha límite haya pasado y continúe pendiente de devolución, debe identificarse como vencido según las reglas del sistema.
-- [ ] El estado vencido debe reflejarse correctamente en el detalle y en los listados relevantes.
-- [ ] Un ejemplar devuelto no debe volver a aparecer como activo o vencido por el simple hecho de que su fecha límite haya pasado.
-- [ ] El estado de los demás ejemplares del préstamo no debe modificarse incorrectamente.
+PruebasIntegracion/
+│
+├── Features/
+│   ├── ProcesoPrincipal/
+│   │   └── PrestamoDevolucionMulta.feature
+│   │
+│   ├── Autor/
+│   │   ├── Insert.feature
+│   │   ├── Update.feature
+│   │   ├── Delete.feature
+│   │   └── Select.feature
+│   │
+│   └── Categoria/
+│       ├── Insert.feature
+│       ├── Update.feature
+│       ├── Delete.feature
+│       └── Select.feature
+│
+├── StepDefinitions/
+│   ├── ProcesoPrincipalSteps.cs
+│   ├── AutorSteps.cs
+│   └── CategoriaSteps.cs
+│
+└── [Demás archivos y carpetas existentes del proyecto]
 
-### Revisar cuándo se actualiza el estado
+Esta estructura es una referencia. Primero comprobar los nombres y ubicaciones reales antes de realizar cambios.
 
-Determinar si el sistema actualiza los estados:
+No eliminar, renombrar ni reorganizar archivos existentes.
 
-- Al consultar los préstamos.
-- Al abrir el detalle.
-- Mediante una operación de actualización.
-- Mediante un proceso programado, si existe.
-
-Elegir la solución compatible con la arquitectura existente. No introducir procesos en segundo plano innecesarios ni modificar el esquema sin justificación.
-
-La fecha límite debe evaluarse en el backend utilizando una referencia temporal coherente.
-
-Si el sistema necesita persistir el estado `Overdue`, garantizar que la actualización sea consistente con el resto de la lógica y que no sobrescriba el estado de ejemplares ya devueltos.
-
----
-
-## 6. Fase 5 — Implementar correctamente la devolución individual
-
-- [ ] Identificar el préstamo y el ejemplar mediante sus identificadores reales.
-- [ ] Si `LoanItem` utiliza una clave compuesta, utilizar los identificadores necesarios, como `LoanId` y `CopyId`.
-- [ ] Verificar que el ejemplar pertenezca al préstamo seleccionado.
-- [ ] Confirmar que el ejemplar todavía no se haya devuelto.
-- [ ] Registrar la fecha y hora efectiva de devolución mediante el backend.
-- [ ] Actualizar el estado individual del elemento del préstamo.
-- [ ] Actualizar el estado de `Copy` según las reglas actuales.
-- [ ] Actualizar el estado general de `Loan` cuando corresponda.
-- [ ] Mantener la información de auditoría según las convenciones del proyecto.
-- [ ] Impedir las devoluciones duplicadas.
-- [ ] Manejar solicitudes simultáneas y errores de persistencia.
-- [ ] Proteger los endpoints con la autorización correspondiente.
-
-La operación debe modificar exclusivamente el ejemplar seleccionado, salvo los cambios adicionales que sean necesarios y estén justificados por las reglas de negocio.
+Si el proyecto tiene una organización adicional para los Page Objects, conservarla y utilizarla.
 
 ---
 
-## 7. Fase 6 — Activar las multas cuando corresponda
+## 4. Reglas de validación de la tabla Category
 
-El sistema de multas debe integrarse con el proceso de devolución.
+Las pruebas deben respetar las siguientes reglas funcionales:
 
-### 7.1. Devolución dentro del plazo
+### 4.1. Atributo Nombre
 
-Si el ejemplar se devuelve a tiempo:
+- Tipo: String / VARCHAR(50).
+- Campo obligatorio.
+- Longitud mínima: 1 carácter.
+- Longitud máxima: 50 caracteres.
+- No puede existir otra categoría activa con el mismo nombre.
+- Los nombres duplicados deben rechazarse.
+- La comparación de duplicados debe respetar el comportamiento real de la aplicación, incluyendo las reglas de mayúsculas y minúsculas definidas en el sistema.
 
-- [ ] Registrar la devolución.
-- [ ] Actualizar los estados correspondientes.
-- [ ] No crear ningún registro en `Fine`.
-- [ ] No mostrar la pantalla de multa.
-- [ ] Mostrar una confirmación normal de devolución exitosa.
+### 4.2. Atributo Descripcion
 
-### 7.2. Devolución después del vencimiento
-
-Si el ejemplar se devuelve después de su fecha límite:
-
-- [ ] Detectar el retraso en el backend.
-- [ ] Calcular los días de retraso conforme a las reglas confirmadas del sistema.
-- [ ] Calcular el importe de la multa.
-- [ ] Registrar la multa en la tabla `Fine`.
-- [ ] Relacionar la multa con el préstamo y el ejemplar correctos.
-- [ ] Completar la devolución correctamente.
-- [ ] Mostrar la pantalla con la información de la multa generada.
-- [ ] Actualizar el estado del préstamo y del ejemplar según corresponda.
-
-**La generación de multas no debe depender únicamente de que el frontend detecte un estado vencido.** El backend debe verificar la fecha límite y la fecha efectiva de devolución antes de decidir si corresponde crear la multa.
-
-Si el ejemplar ya estaba vencido, pero se devuelve posteriormente, la multa debe calcularse a partir del retraso real según la regla de negocio. El estado `Overdue` sirve para identificar la situación, pero no sustituye la comprobación de las fechas.
+- Tipo: String / VARCHAR(500).
+- Campo opcional.
+- Puede ser NULL.
+- Puede estar vacío.
+- Longitud máxima: 500 caracteres.
+- Los valores superiores a 500 caracteres deben rechazarse.
 
 ---
 
-## 8. Fase 7 — Revisar el cálculo de multas
+## 5. Implementación de INSERT — 36 casos Pairwise
 
-Antes de modificar la fórmula, investigar cómo funciona actualmente el sistema.
+Modificar el archivo:
 
-- [ ] Buscar una tarifa diaria configurada.
-- [ ] Buscar servicios, métodos o validadores relacionados con multas.
-- [ ] Revisar si existen reglas de días de gracia, redondeo o excepciones.
-- [ ] Verificar el tipo de datos usado para almacenar importes.
-- [ ] Confirmar si la tarifa puede variar según alguna regla existente.
-- [ ] Reutilizar la lógica existente cuando sea correcta.
+`Features/Categoria/Insert.feature`
 
-Si no existe una fórmula específica y se confirma que la tarifa es fija por día, puede utilizarse:
+Implementar los 36 casos de la matriz Pairwise proporcionada para Categoría.
 
-`Importe = Días de retraso × Tarifa diaria`
+**Cada combinación debe ejecutarse como un escenario de prueba independiente.**
 
-No inventar la tarifa, los días de gracia ni una política de redondeo. Si falta una regla económica imprescindible, documentar qué información falta y solicitar confirmación antes de establecerla.
+No se deben agrupar los 36 casos en un único escenario que solamente compruebe una combinación.
 
-El cálculo definitivo debe ejecutarse en el backend. El frontend no debe enviar un importe que el backend acepte sin verificarlo.
+Se deben utilizar escenarios Gherkin con nombres identificables, por ejemplo:
 
----
+- CAT-INS-PW-01
+- CAT-INS-PW-02
+- CAT-INS-PW-03
+- ...
+- CAT-INS-PW-36
 
-## 9. Fase 8 — Persistencia de la multa en `Fine`
+Cada escenario debe:
 
-Revisar el modelo real de `Fine` y su relación con los elementos del préstamo.
+1. Preparar los datos de entrada correspondientes.
+2. Acceder al formulario de registro de categorías.
+3. Introducir el nombre y la descripción.
+4. Ejecutar la acción de guardar.
+5. Comprobar el resultado esperado.
+6. Verificar que los registros aceptados se hayan guardado correctamente.
+7. Verificar que los registros rechazados no se hayan guardado.
+8. Limpiar los datos generados cuando corresponda.
 
-Si el esquema actual contiene campos equivalentes a los siguientes, comprobar su uso:
+### 5.1. Matriz Pairwise para INSERT
 
-- `LoanId`
-- `CopyId`
-- `DailyRate`
-- `OverdueDays`
-- `Amount`
-- `Status`
-- Campos de auditoría correspondientes
+Utilizar exactamente estas 36 combinaciones:
 
-Implementar lo siguiente:
+| Caso | Nombre | Descripción | Resultado esperado |
+|---|---|---|---|
+| 01 | Vacío | null | Rechazado |
+| 02 | Vacío | Vacío | Rechazado |
+| 03 | Vacío | A | Rechazado |
+| 04 | Vacío | A×499 | Rechazado |
+| 05 | Vacío | A×500 | Rechazado |
+| 06 | Vacío | A×501 | Rechazado |
+| 07 | A | null | Aceptado |
+| 08 | A | Vacío | Aceptado |
+| 09 | A | A | Aceptado |
+| 10 | A | A×499 | Aceptado |
+| 11 | A | A×500 | Aceptado |
+| 12 | A | A×501 | Rechazado |
+| 13 | AB | null | Aceptado |
+| 14 | AB | Vacío | Aceptado |
+| 15 | AB | A | Aceptado |
+| 16 | AB | A×499 | Aceptado |
+| 17 | AB | A×500 | Aceptado |
+| 18 | AB | A×501 | Rechazado |
+| 19 | A×49 | null | Aceptado |
+| 20 | A×49 | Vacío | Aceptado |
+| 21 | A×49 | A | Aceptado |
+| 22 | A×49 | A×499 | Aceptado |
+| 23 | A×49 | A×500 | Aceptado |
+| 24 | A×49 | A×501 | Rechazado |
+| 25 | A×50 | null | Aceptado |
+| 26 | A×50 | Vacío | Aceptado |
+| 27 | A×50 | A | Aceptado |
+| 28 | A×50 | A×499 | Aceptado |
+| 29 | A×50 | A×500 | Aceptado |
+| 30 | A×50 | A×501 | Rechazado |
+| 31 | A×51 | null | Rechazado |
+| 32 | A×51 | Vacío | Rechazado |
+| 33 | A×51 | A | Rechazado |
+| 34 | A×51 | A×499 | Rechazado |
+| 35 | A×51 | A×500 | Rechazado |
+| 36 | A×51 | A×501 | Rechazado |
 
-- [ ] Crear una multa cuando la devolución atrasada lo requiera.
-- [ ] Guardar el préstamo y el ejemplar correctos.
-- [ ] Guardar la tarifa, los días de retraso y el importe calculado.
-- [ ] Asignar un estado inicial válido para el modelo real.
-- [ ] Respetar las claves foráneas y las restricciones de la base de datos.
-- [ ] Evitar multas duplicadas.
-- [ ] Comprobar las restricciones de unicidad existentes, especialmente si solo se permite una multa por `LoanId` y `CopyId`.
-- [ ] Manejar correctamente los reintentos de una solicitud.
-- [ ] Evitar estados parciales cuando la devolución y la creación de la multa formen parte de una misma operación.
-- [ ] Usar transacciones cuando corresponda para mantener la consistencia.
+**Consideraciones importantes:**
 
-Si ya existe una multa para el ejemplar, revisar las reglas actuales antes de intentar crear otra. No desactivar las restricciones de unicidad para solucionar un error de lógica.
+- A representa una cadena de un carácter.
+- AB representa una cadena de dos caracteres.
+- A×49 representa una cadena de 49 caracteres.
+- A×50 representa una cadena de 50 caracteres.
+- A×51 representa una cadena de 51 caracteres.
+- A×499 representa una cadena de 499 caracteres.
+- A×500 representa una cadena de 500 caracteres.
+- A×501 representa una cadena de 501 caracteres.
+- null debe enviarse como un valor nulo real cuando la interfaz y el mecanismo de automatización lo permitan.
+- No confundir NULL con una cadena vacía.
+- Para los escenarios rechazados, comprobar que la aplicación muestre el rechazo correspondiente y que no se registre la categoría.
 
-No ejecutar `DROP DATABASE`, `DROP TABLE`, `TRUNCATE` ni recrear la base de datos.
+**Importante sobre los datos:** Los nombres válidos deben ser únicos para evitar que una prueba falle por duplicidad en lugar de por la validación que realmente se desea comprobar. Se puede generar un identificador único para los nombres válidos, respetando siempre las longitudes máximas y mínimas.
 
----
-
-## 10. Fase 9 — Pantalla de multa generada
-
-Cuando una devolución atrasada genere una multa correctamente, mostrar una pantalla profesional que presente la información de la operación.
-
-### Información necesaria
-
-- [ ] Confirmación de la devolución.
-- [ ] Libro y ejemplar devueltos.
-- [ ] Identificador del préstamo.
-- [ ] Fecha límite de devolución.
-- [ ] Fecha efectiva de devolución.
-- [ ] Días de retraso.
-- [ ] Tarifa diaria aplicada.
-- [ ] Importe total de la multa.
-- [ ] Estado actual de la multa.
-
-Mostrar solamente la información que realmente esté disponible y sea necesaria.
-
-### Diseño y navegación
-
-- [ ] Reutilizar el layout y los estilos existentes.
-- [ ] Mostrar claramente el importe y los días de retraso.
-- [ ] Utilizar los mismos botones, alertas, colores e iconos que el resto de la aplicación.
-- [ ] Permitir volver al detalle del préstamo o al listado correspondiente.
-- [ ] Mostrar mensajes claros si no se pudo completar la operación.
-- [ ] No generar la multa desde la página de presentación; esta debe mostrar la información registrada por el backend.
-
-Si el sistema ya dispone de una pantalla de detalle de multas, revisar si puede reutilizarse antes de crear otra.
-
----
-
-## 11. Fase 10 — Integración entre frontend, backend y base de datos
-
-- [ ] Reutilizar los endpoints existentes cuando sean adecuados.
-- [ ] Adaptar los controladores, servicios, repositorios y DTOs necesarios.
-- [ ] Mantener las responsabilidades de cada capa.
-- [ ] Evitar reglas de negocio duplicadas entre frontend y backend.
-- [ ] Mantener las convenciones de rutas, nombres y respuestas de la API.
-- [ ] Gestionar errores de validación, errores HTTP y errores de persistencia.
-- [ ] Actualizar el detalle y el listado después de las operaciones exitosas.
-- [ ] Verificar que las pantallas utilicen los estados devueltos por el backend.
-- [ ] Evitar estados ficticios que cambien solamente en la interfaz.
-- [ ] Comprobar la autorización en el backend, no solamente la visibilidad de los botones.
-- [ ] Revisar el efecto de los cambios sobre otras pantallas que reutilicen los mismos servicios o DTOs.
+Para los casos de nombre vacío y longitud inválida, utilizar exactamente los valores de entrada definidos.
 
 ---
 
-## 12. Fase 11 — Pruebas obligatorias
+## 6. Implementación de UPDATE — 36 casos Pairwise
 
-### Caso A: préstamo normal
+Modificar el archivo:
 
-- [ ] Crear un préstamo.
-- [ ] Comprobar que sus ejemplares se registren correctamente.
-- [ ] Comprobar las fechas y los estados.
-- [ ] Verificar que el préstamo aparezca correctamente en el listado y en el detalle.
+`Features/Categoria/Update.feature`
 
-### Caso B: ejemplar activo dentro del plazo
+Implementar nuevamente los 36 casos de la matriz Pairwise para la operación de actualización.
 
-- [ ] Abrir el detalle.
-- [ ] Comprobar que el ejemplar esté activo.
-- [ ] Devolverlo.
-- [ ] Verificar que cambie el estado.
-- [ ] Verificar que desaparezca el botón de devolución.
-- [ ] Verificar que no se genere una multa.
+**Cada combinación debe ser un escenario independiente.**
 
-### Caso C: ejemplar activo cuya fecha límite ya pasó
+Identificar los escenarios de esta manera:
 
-- [ ] Verificar que el ejemplar se identifique como vencido según las reglas del sistema.
-- [ ] Intentar devolverlo.
-- [ ] Verificar que el backend calcule el retraso.
-- [ ] Verificar que la multa se registre correctamente.
-- [ ] Verificar que se muestre la pantalla de multa.
-- [ ] Verificar que el ejemplar ya no aparezca como pendiente de devolución.
+- CAT-UPD-PW-01
+- CAT-UPD-PW-02
+- CAT-UPD-PW-03
+- ...
+- CAT-UPD-PW-36
 
-### Caso D: préstamo con varios ejemplares
+Cada escenario debe:
 
-- [ ] Crear o utilizar un préstamo con varios ejemplares.
-- [ ] Devolver solo uno.
-- [ ] Verificar que los demás ejemplares mantengan sus estados.
-- [ ] Comprobar que el préstamo general conserve el estado correcto.
-- [ ] Devolver los ejemplares restantes y verificar el resultado final.
+1. Crear o preparar una categoría activa que pueda actualizarse.
+2. Acceder a la interfaz de categorías.
+3. Seleccionar la categoría correspondiente.
+4. Abrir el formulario de actualización.
+5. Introducir el nombre y la descripción de la combinación correspondiente.
+6. Guardar los cambios.
+7. Comprobar el resultado esperado.
+8. Verificar los valores finales de la categoría.
+9. Verificar que una actualización rechazada no modifique los datos originales.
+10. Limpiar los datos de prueba cuando corresponda.
 
-### Caso E: devolución duplicada
+### 6.1. Matriz Pairwise para UPDATE
 
-- [ ] Intentar devolver un ejemplar que ya fue devuelto.
-- [ ] Verificar que la operación sea rechazada.
-- [ ] Comprobar que no se cree otra multa.
-- [ ] Comprobar que no se alteren las fechas o los estados existentes.
+Utilizar exactamente las mismas 36 combinaciones y resultados definidos en la sección 5.1.
 
-### Caso F: errores de operación
+Los valores de entrada deben conservarse sin modificaciones.
 
-- [ ] Probar identificadores inexistentes.
-- [ ] Intentar devolver un ejemplar que no pertenece al préstamo.
-- [ ] Probar errores de API y de base de datos.
-- [ ] Comprobar que no queden registros parcialmente actualizados.
-- [ ] Verificar los permisos de los usuarios.
+La diferencia está en la operación ejecutada: en lugar de registrar una categoría nueva, se debe actualizar una categoría existente.
 
-### Caso G: interfaz
+### 6.2. Consideraciones adicionales de UPDATE
 
-- [ ] Comprobar que ya no exista el botón de devolución en la pantalla original de libros prestados.
-- [ ] Comprobar que cada ejemplar elegible tenga su botón en el detalle del préstamo.
-- [ ] Comprobar que el botón desaparezca tras una devolución confirmada.
-- [ ] Comprobar que las etiquetas de estado se actualicen.
-- [ ] Comprobar que la pantalla de multa respete los estilos existentes.
-- [ ] Verificar que el diseño responsive y la navegación sigan funcionando.
+- La categoría que se actualizará debe existir previamente y estar activa.
+- Los escenarios deben tener datos independientes para evitar interferencias.
+- Una actualización válida debe conservar el identificador original de la categoría.
+- Una actualización inválida no debe modificar el registro.
+- Para los casos aceptados, comprobar que los nuevos valores se hayan persistido.
+- Para los casos rechazados, comprobar que se mantengan los valores anteriores.
+- La validación de nombre duplicado debe respetar las reglas reales de la aplicación.
+- No utilizar un nombre que ya exista en otra categoría activa, salvo que el escenario esté diseñado específicamente para comprobar duplicidad.
+
+**Importante:** Al actualizar una categoría, no debe considerarse duplicado su propio nombre original. Verificar que el sistema permita conservar el mismo nombre cuando corresponda.
 
 ---
 
-## 13. Fase 12 — Validación final
+## 7. Implementación de Gherkin y Step Definitions
 
-- [ ] Compilar el backend.
-- [ ] Compilar el frontend.
-- [ ] Ejecutar las pruebas automatizadas disponibles.
-- [ ] Añadir o actualizar pruebas cuando la estructura actual lo permita.
-- [ ] Revisar errores y advertencias relevantes.
-- [ ] Verificar las modificaciones de la base de datos.
-- [ ] Confirmar que los estados de los préstamos y ejemplares sean coherentes.
-- [ ] Confirmar que las multas se calculen y se guarden correctamente.
-- [ ] Confirmar que no se hayan introducido cambios ajenos a la tarea.
-- [ ] Revisar los archivos modificados antes de finalizar.
+Implementar los pasos necesarios para los escenarios de INSERT y UPDATE.
 
-No afirmar que las compilaciones o las pruebas pasaron si no se ejecutaron realmente.
+Archivo de referencia:
 
----
+`StepDefinitions/CategoriaSteps.cs`
 
-## 14. Restricciones obligatorias
+Si el proyecto utiliza una organización diferente para los Step Definitions, respetarla.
 
-1. No modificar la arquitectura completa del proyecto.
-2. No crear una segunda implementación de servicios o reglas que ya existan.
-3. No eliminar archivos sin revisar sus dependencias.
-4. No inventar campos, relaciones, estados o tarifas.
-5. No realizar cambios destructivos en la base de datos.
-6. No permitir devoluciones ni multas duplicadas.
-7. No realizar el cálculo definitivo de multas únicamente en el frontend.
-8. No marcar todo un préstamo como devuelto al devolver un solo ejemplar.
-9. No mantener visible el botón de devolución para ejemplares ya devueltos.
-10. No actualizar visualmente una devolución como exitosa si el backend la rechazó.
-11. No introducir estilos que se aparten de los utilizados por el proyecto.
-12. No modificar funcionalidades ajenas al flujo de préstamos, devoluciones y multas.
-13. Si se encuentra una contradicción entre las instrucciones, el código y el esquema real, documentarla y resolverla de manera segura antes de introducir cambios incompatibles.
+Los pasos deben estar escritos utilizando Given, When y Then, siguiendo el estilo de los escenarios existentes.
 
----
+Se recomienda reutilizar pasos para:
 
-## 15. Criterios de aceptación
+- Preparar una categoría.
+- Acceder a la administración de categorías.
+- Abrir el formulario de registro.
+- Abrir el formulario de actualización.
+- Introducir el nombre.
+- Introducir la descripción.
+- Guardar la categoría.
+- Actualizar la categoría.
+- Comprobar el resultado de la operación.
+- Verificar los mensajes de validación.
+- Comprobar que el registro exista.
+- Comprobar que el registro no exista.
+- Verificar que los valores originales permanezcan intactos.
 
-La tarea estará terminada cuando:
+No crear un Step Definition diferente para cada combinación si los pasos pueden reutilizarse.
 
-- [ ] El proceso de creación de préstamos funcione correctamente.
-- [ ] El listado y el detalle reflejen los estados reales.
-- [ ] La pantalla original de libros prestados ya no tenga el botón de devolución.
-- [ ] La devolución se realice desde el detalle del préstamo.
-- [ ] Cada ejemplar tenga su propia acción de devolución cuando corresponda.
-- [ ] La devolución actualice el estado de forma persistente.
-- [ ] El botón desaparezca tras confirmarse la devolución.
-- [ ] Los ejemplares cuyo plazo haya pasado se identifiquen correctamente como vencidos.
-- [ ] Una devolución dentro del plazo no genere multa.
-- [ ] Una devolución fuera del plazo genere la multa que corresponda.
-- [ ] La multa se registre correctamente en `Fine`.
-- [ ] La pantalla de multa muestre la información correcta.
-- [ ] No existan devoluciones ni multas duplicadas.
-- [ ] Los estados de `Loan`, `LoanItem` y `Copy` sean coherentes.
-- [ ] Las pantallas respeten los estilos, layouts y componentes existentes.
-- [ ] Backend y frontend compilen y los resultados de las pruebas estén documentados.
+Los valores específicos deben proporcionarse desde los escenarios Gherkin.
+
+Utilizar Scenario Outline y Examples cuando sean compatibles con la implementación existente. Si se utilizan, garantizar que cada fila de Examples se ejecute y reporte como un caso de prueba independiente.
+
+No utilizar pruebas unitarias ni pruebas de integración directa con servicios para sustituir las pruebas UI Based.
 
 ---
 
-## 16. Informe final del agente
+## 8. Page Object Model (POM)
 
-Al terminar, presentar un informe con:
+Todas las pruebas deben respetar el patrón Page Object Model implementado actualmente.
 
-1. Resumen del funcionamiento anterior y de los problemas detectados.
-2. Archivos del frontend y backend inspeccionados.
-3. Archivos modificados y justificación de cada cambio.
-4. Explicación del flujo de préstamo y devolución implementado.
-5. Explicación de cómo se actualizan los estados `Active`, `Overdue`, `Returned` y sus equivalentes reales.
-6. Explicación de cómo se calcula y persiste una multa.
-7. Regla y tarifa utilizadas, indicando dónde estaban definidas.
-8. Explicación de cómo se evita generar multas duplicadas.
-9. Estilos y componentes reutilizados.
-10. Compilaciones y pruebas realmente ejecutadas.
-11. Errores pendientes y decisiones que requieran confirmación.
+Revisar los Page Objects existentes y reutilizar sus mecanismos.
 
-No marcar una tarea como completada si no ha sido implementada y verificada.
+Si ya existe un Page Object para Categoría, utilizarlo y ampliarlo cuando sea necesario.
+
+Si no existe, crearlo siguiendo exactamente las convenciones del proyecto.
+
+Las interacciones con la interfaz deben estar encapsuladas en los Page Objects.
+
+Evitar colocar selectores, localizadores y lógica de interacción directamente dentro de los Step Definitions.
+
+Los Page Objects deben encargarse de las operaciones correspondientes al formulario de registro y actualización, así como de las verificaciones necesarias.
+
+No modificar la arquitectura general del proyecto.
 
 ---
 
-## Orden obligatorio de ejecución
+## 9. SELECT y DELETE — No modificar
 
-1. Analizar el frontend y el backend completos en las áreas relacionadas.
-2. Leer las páginas, los layouts, las hojas CSS y los componentes compartidos.
-3. Revisar las entidades, las relaciones y las restricciones reales de la base de datos.
-4. Analizar el flujo existente de préstamo, vencimiento, devolución y multas.
-5. Identificar los errores y definir los archivos que deben modificarse.
-6. Corregir el flujo de estados.
-7. Implementar la devolución individual desde el detalle.
-8. Integrar el cálculo y la persistencia de multas.
-9. Adaptar las pantallas respetando el diseño actual.
-10. Ejecutar las pruebas y validar la consistencia de los datos.
-11. Presentar el informe final.
+Los siguientes archivos deben permanecer exactamente como están:
 
-**Prioridad máxima:** conseguir que prestar, consultar, vencer, devolver y generar multas funcionen como un único flujo coherente y confiable, sin romper las funcionalidades existentes ni alterar innecesariamente la arquitectura y el diseño de Biblioteca Virtual.
-=======
-Objective:
-I want you to fix the UserSearch in the LoanCreationPage (I just want Users that dont have an active loan and Users that dont have the IsLibraryComputer tag as true)
+- `Features/Categoria/Select.feature`
+- `Features/Categoria/Delete.feature`
 
-In the same LoanCreation page i want the books to show the amount of available copies that they have as well as only show the books that actually have available copies i also want it to limit the maximum amount of books that can be loaned to two
->>>>>>> main
+Tampoco modificar los Step Definitions, Page Objects ni configuraciones que actualmente permiten ejecutar correctamente estas pruebas.
+
+Los escenarios de SELECT y DELETE ya están definidos y deben conservarse.
+
+Únicamente se permite realizar cambios si existe un problema técnico que impida ejecutar las nuevas pruebas y se demuestra que la corrección es indispensable. En ese caso, documentar el motivo y limitar el cambio estrictamente a lo necesario.
+
+No agregar nuevos escenarios de SELECT ni DELETE.
+
+---
+
+## 10. No modificar las pruebas de Autor ni del proceso principal
+
+Las pruebas existentes de las siguientes funcionalidades deben mantenerse sin cambios:
+
+- CRUD de Autor.
+- Proceso principal de préstamo, devolución y multa.
+- Cualquier otro escenario que ya se encuentre implementado.
+
+Autor debe utilizarse como referencia para implementar Categoría, no como una funcionalidad que deba modificarse.
+
+No alterar sus escenarios, resultados, configuraciones ni comportamiento.
+
+---
+
+## 11. Ejecución y validación de las pruebas
+
+Una vez implementados los escenarios, ejecutar las pruebas y verificar su funcionamiento real.
+
+### 11.1. Validaciones obligatorias
+
+Comprobar que:
+
+- El proyecto compile correctamente.
+- Los archivos `.feature` sean reconocidos.
+- Los Step Definitions estén vinculados correctamente.
+- Los Page Objects funcionen.
+- Los 36 escenarios de INSERT se ejecuten.
+- Los 36 escenarios de UPDATE se ejecuten.
+- Los escenarios de SELECT sigan funcionando.
+- Los escenarios de DELETE sigan funcionando.
+- Las pruebas de Autor continúen funcionando.
+- Las pruebas del proceso principal continúen funcionando.
+- No existan dependencias entre escenarios.
+- No queden datos de prueba que provoquen fallos en ejecuciones posteriores.
+
+### 11.2. Resultados esperados
+
+La implementación debe contemplar:
+
+| Operación | Cantidad de escenarios |
+|---|---:|
+| INSERT | 36 |
+| UPDATE | 36 |
+| DELETE | Los existentes, sin cambios |
+| SELECT | Los existentes, sin cambios |
+| **Total nuevo de Categoría** | **72 escenarios Pairwise + escenarios existentes de DELETE y SELECT** |
+
+Cada combinación debe aparecer en el reporte de ejecución con su código identificador.
+
+### 11.3. Ejecución repetida
+
+Ejecutar las pruebas al menos dos veces para comprobar que:
+
+- Los datos se preparan correctamente.
+- Los escenarios no dependen de ejecuciones anteriores.
+- No aparecen errores por duplicidad de registros.
+- La limpieza de datos funciona.
+- Los resultados son consistentes.
+
+No considerar terminada la tarea únicamente porque el proyecto compile.
+
+Las pruebas deben ejecutarse realmente en la interfaz de usuario.
+
+Si alguna prueba no puede ejecutarse por problemas del entorno, documentarlo claramente y no reportarla como exitosa.
+
+---
+
+## 12. Restricciones importantes
+
+1. No desarrollar nuevas funcionalidades del sistema.
+2. No modificar la lógica de negocio del sistema para hacer pasar las pruebas.
+3. No modificar el CRUD de Autor.
+4. No modificar el proceso principal.
+5. No modificar los escenarios existentes de SELECT y DELETE de Categoría.
+6. No reemplazar las pruebas UI Based por pruebas directas de API o base de datos.
+7. No omitir ninguna de las 36 combinaciones de Pairwise.
+8. No agrupar varias combinaciones en una única ejecución que impida identificar individualmente sus resultados.
+9. No crear una arquitectura diferente a la existente.
+10. No duplicar innecesariamente Page Objects ni Step Definitions.
+11. No introducir dependencias nuevas sin comprobar antes si el proyecto ya dispone de ellas.
+12. No modificar archivos ajenos a esta tarea.
+13. Mantener las convenciones de nombres y estilo de código existentes.
+14. No alterar las configuraciones actuales de ejecución salvo que sea indispensable.
+
+---
+
+## 13. Entregables finales
+
+Al terminar, proporcionar:
+
+### A. Archivos implementados
+
+Indicar los archivos creados y modificados, explicando brevemente su propósito.
+
+### B. Escenarios implementados
+
+Presentar un resumen de:
+
+- Los 36 escenarios de INSERT.
+- Los 36 escenarios de UPDATE.
+- Los escenarios existentes de SELECT y DELETE que se conservaron.
+
+### C. Arquitectura POM
+
+Explicar cómo se utilizaron los Page Objects y cómo se conectan con los Step Definitions y los Features.
+
+### D. Resultados de ejecución
+
+Presentar una tabla con:
+
+| Operación | Total | Exitosas | Fallidas | No ejecutadas |
+|---|---:|---:|---:|---:|
+| INSERT | 36 | | | |
+| UPDATE | 36 | | | |
+| SELECT | Existentes | | | |
+| DELETE | Existentes | | | |
+
+Los resultados deben corresponder a ejecuciones reales.
+
+### E. Problemas encontrados
+
+Documentar cualquier inconveniente detectado en:
+
+- Formularios.
+- Validaciones.
+- Interacción con la interfaz.
+- Page Objects.
+- Step Definitions.
+- Configuración de pruebas.
+- Persistencia de datos.
+
+No corregir funcionalidades del sistema fuera del alcance de esta tarea.
+
+### F. Resumen final
+
+Indicar si se completaron todos los escenarios, si las pruebas se ejecutaron correctamente y si se conservó la funcionalidad anterior.
+
+---
+
+## 14. Criterio de aceptación final
+
+La tarea se considerará terminada únicamente cuando:
+
+- [ ] Se haya analizado detalladamente la estructura existente.
+- [ ] Se haya revisado el CRUD de Autor como referencia.
+- [ ] Se hayan implementado los 36 escenarios Pairwise de INSERT.
+- [ ] Se hayan implementado los 36 escenarios Pairwise de UPDATE.
+- [ ] Cada combinación tenga un escenario identificable e independiente.
+- [ ] Las pruebas utilicen BDD + Gherkin.
+- [ ] Las pruebas utilicen Page Object Model.
+- [ ] Las pruebas sean UI Based y ejecuten las operaciones desde la interfaz.
+- [ ] Se comprueben tanto los resultados aceptados como los rechazados.
+- [ ] SELECT y DELETE permanezcan sin modificaciones.
+- [ ] Autor permanezca sin modificaciones.
+- [ ] El proceso principal permanezca sin modificaciones.
+- [ ] El proyecto compile y las pruebas se ejecuten correctamente.
+- [ ] Se hayan comprobado ejecuciones repetidas.
+- [ ] Se entregue el resumen de implementación y resultados reales.
+
+**Prioridad principal:** Implementar correctamente los 72 escenarios Pairwise de Categoría (36 INSERT y 36 UPDATE), siguiendo la misma arquitectura y metodología que ya utiliza el proyecto, sin afectar ninguna funcionalidad o prueba existente.

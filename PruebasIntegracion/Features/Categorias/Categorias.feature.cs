@@ -17,6 +17,7 @@ namespace PruebasIntegracion.Features.Categorias
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
+    [global::Xunit.TraitAttribute("Category", "categorias")]
     public partial class GestionDeCategoriasConPruebasDeIntegracionFeature : object, Xunit.IClassFixture<GestionDeCategoriasConPruebasDeIntegracionFeature.FixtureData>, Xunit.IAsyncLifetime
     {
         
@@ -24,10 +25,11 @@ namespace PruebasIntegracion.Features.Categorias
         
         private Xunit.ITestOutputHelper _testOutputHelper;
         
-        private static string[] featureTags = ((string[])(null));
+        private static string[] featureTags = new string[] {
+                "categorias"};
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Categorias", "Gestión de Categorías con Pruebas de Integración", "  Validar las operaciones CRUD del servicio CategoryService y su persistencia\r\n  " +
-                "en la base de datos de pruebas biblioteca_test.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Categorias", "Gestión de Categorías con Pruebas de Integración", "  Validar las operaciones SELECT y DELETE del servicio CategoryService y su persi" +
+                "stencia\r\n  en la base de datos de pruebas biblioteca_test.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
 #line 1 "Categorias.feature"
 #line hidden
@@ -106,16 +108,16 @@ namespace PruebasIntegracion.Features.Categorias
         
         public virtual async global::System.Threading.Tasks.Task FeatureBackgroundAsync()
         {
-#line 5
-  #line hidden
 #line 6
+  #line hidden
+#line 7
     await testRunner.GivenAsync("que la base de datos de pruebas está disponible", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
         }
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Categorias/Categorias.feature.ndjson", 10);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Categorias/Categorias.feature.ndjson", 4);
         }
         
         async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
@@ -143,168 +145,6 @@ namespace PruebasIntegracion.Features.Categorias
             await this.TestTearDownAsync();
         }
         
-        [global::Xunit.TheoryAttribute(DisplayName="Registrar una nueva categoría correctamente")]
-        [global::Xunit.TraitAttribute("FeatureTitle", "Gestión de Categorías con Pruebas de Integración")]
-        [global::Xunit.TraitAttribute("Description", "Registrar una nueva categoría correctamente")]
-        [global::Xunit.InlineDataAttribute("Ciencia Ficción", "Narrativa especulativa y futurista", "0", new string[0])]
-        [global::Xunit.InlineDataAttribute("Historia Antigua", "Textos sobre civilizaciones", "1", new string[0])]
-        public async global::System.Threading.Tasks.Task RegistrarUnaNuevaCategoriaCorrectamente(string nombre, string descripcion, string @__pickleIndex, string[] exampleTags)
-        {
-            string[] tagsOfScenario = exampleTags;
-            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("nombre", nombre);
-            argumentsOfScenario.Add("descripcion", descripcion);
-            string pickleIndex = @__pickleIndex;
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Registrar una nueva categoría correctamente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
-            string[] tagsOfRule = ((string[])(null));
-            global::Reqnroll.RuleInfo ruleInfo = null;
-#line 11
-  this.ScenarioInitialize(scenarioInfo, ruleInfo);
-#line hidden
-            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                await testRunner.SkipScenarioAsync();
-            }
-            else
-            {
-                await this.ScenarioStartAsync();
-#line 5
-  await this.FeatureBackgroundAsync();
-#line hidden
-#line 12
-    await testRunner.GivenAsync(string.Format("que se tienen los datos de una nueva categoría con nombre \"{0}\" y descripción \"{1" +
-                            "}\"", nombre, descripcion), ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
-#line hidden
-#line 13
-    await testRunner.WhenAsync("guardo la categoría en la base de datos", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
-#line hidden
-#line 14
-    await testRunner.ThenAsync("el sistema debe devolver un Id de categoría válido", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
-#line hidden
-#line 15
-    await testRunner.AndAsync(string.Format("la categoría con nombre \"{0}\" debe existir activa en la base de datos", nombre), ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
-#line hidden
-            }
-            await this.ScenarioCleanupAsync();
-        }
-        
-        [global::Xunit.FactAttribute(DisplayName="Intentar registrar una categoría con nombre vacío")]
-        [global::Xunit.TraitAttribute("FeatureTitle", "Gestión de Categorías con Pruebas de Integración")]
-        [global::Xunit.TraitAttribute("Description", "Intentar registrar una categoría con nombre vacío")]
-        public async global::System.Threading.Tasks.Task IntentarRegistrarUnaCategoriaConNombreVacio()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "2";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Intentar registrar una categoría con nombre vacío", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
-            string[] tagsOfRule = ((string[])(null));
-            global::Reqnroll.RuleInfo ruleInfo = null;
-#line 22
-  this.ScenarioInitialize(scenarioInfo, ruleInfo);
-#line hidden
-            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                await testRunner.SkipScenarioAsync();
-            }
-            else
-            {
-                await this.ScenarioStartAsync();
-#line 5
-  await this.FeatureBackgroundAsync();
-#line hidden
-#line 23
-    await testRunner.GivenAsync("que se tienen los datos de una nueva categoría con nombre \"\" y descripción \"Descr" +
-                        "ipción sin nombre\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
-#line hidden
-#line 24
-    await testRunner.WhenAsync("intento guardar la categoría en la base de datos", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
-#line hidden
-#line 25
-    await testRunner.ThenAsync("el sistema debe rechazar el registro de la categoría por nombre obligatorio", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
-#line hidden
-            }
-            await this.ScenarioCleanupAsync();
-        }
-        
-        [global::Xunit.TheoryAttribute(DisplayName="Actualizar una categoría existente correctamente")]
-        [global::Xunit.TraitAttribute("FeatureTitle", "Gestión de Categorías con Pruebas de Integración")]
-        [global::Xunit.TraitAttribute("Description", "Actualizar una categoría existente correctamente")]
-        [global::Xunit.InlineDataAttribute("Ensayo Crítico", "Análisis literario y cultural", "3", new string[0])]
-        [global::Xunit.InlineDataAttribute("Poesía Moderna", "Antologías poéticas recientes", "4", new string[0])]
-        public async global::System.Threading.Tasks.Task ActualizarUnaCategoriaExistenteCorrectamente(string nuevoNombre, string nuevaDescripcion, string @__pickleIndex, string[] exampleTags)
-        {
-            string[] tagsOfScenario = exampleTags;
-            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("nuevoNombre", nuevoNombre);
-            argumentsOfScenario.Add("nuevaDescripcion", nuevaDescripcion);
-            string pickleIndex = @__pickleIndex;
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Actualizar una categoría existente correctamente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
-            string[] tagsOfRule = ((string[])(null));
-            global::Reqnroll.RuleInfo ruleInfo = null;
-#line 30
-  this.ScenarioInitialize(scenarioInfo, ruleInfo);
-#line hidden
-            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                await testRunner.SkipScenarioAsync();
-            }
-            else
-            {
-                await this.ScenarioStartAsync();
-#line 5
-  await this.FeatureBackgroundAsync();
-#line hidden
-#line 31
-    await testRunner.GivenAsync("que existe una categoría activa registrada previamente", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
-#line hidden
-#line 32
-    await testRunner.WhenAsync(string.Format("actualizo la categoría con nombre \"{0}\" y descripción \"{1}\"", nuevoNombre, nuevaDescripcion), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
-#line hidden
-#line 33
-    await testRunner.ThenAsync(string.Format("la categoría debe actualizarse correctamente en la base de datos con nombre \"{0}\"" +
-                            " y descripción \"{1}\"", nuevoNombre, nuevaDescripcion), ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
-#line hidden
-            }
-            await this.ScenarioCleanupAsync();
-        }
-        
-        [global::Xunit.FactAttribute(DisplayName="Intentar actualizar una categoría con un nombre ya existente")]
-        [global::Xunit.TraitAttribute("FeatureTitle", "Gestión de Categorías con Pruebas de Integración")]
-        [global::Xunit.TraitAttribute("Description", "Intentar actualizar una categoría con un nombre ya existente")]
-        public async global::System.Threading.Tasks.Task IntentarActualizarUnaCategoriaConUnNombreYaExistente()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "5";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Intentar actualizar una categoría con un nombre ya existente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
-            string[] tagsOfRule = ((string[])(null));
-            global::Reqnroll.RuleInfo ruleInfo = null;
-#line 40
-  this.ScenarioInitialize(scenarioInfo, ruleInfo);
-#line hidden
-            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                await testRunner.SkipScenarioAsync();
-            }
-            else
-            {
-                await this.ScenarioStartAsync();
-#line 5
-  await this.FeatureBackgroundAsync();
-#line hidden
-#line 41
-    await testRunner.GivenAsync("que existen dos categorías activas registradas previamente", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
-#line hidden
-#line 42
-    await testRunner.WhenAsync("intento actualizar la primera categoría con el nombre de la segunda categoría", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
-#line hidden
-#line 43
-    await testRunner.ThenAsync("el sistema debe rechazar la actualización de la categoría por nombre duplicado", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
-#line hidden
-            }
-            await this.ScenarioCleanupAsync();
-        }
-        
         [global::Xunit.FactAttribute(DisplayName="Listar todas las categorías activas")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Gestión de Categorías con Pruebas de Integración")]
         [global::Xunit.TraitAttribute("Description", "Listar todas las categorías activas")]
@@ -312,11 +152,11 @@ namespace PruebasIntegracion.Features.Categorias
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "6";
+            string pickleIndex = "0";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Listar todas las categorías activas", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 48
+#line 12
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -326,16 +166,16 @@ namespace PruebasIntegracion.Features.Categorias
             else
             {
                 await this.ScenarioStartAsync();
-#line 5
+#line 6
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 49
+#line 13
     await testRunner.GivenAsync("que existe al menos una categoría activa registrada en la base de datos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 50
+#line 14
     await testRunner.WhenAsync("solicito el listado de todas las categorías", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 51
+#line 15
     await testRunner.ThenAsync("el sistema debe devolver al menos una categoría activa", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
@@ -349,11 +189,11 @@ namespace PruebasIntegracion.Features.Categorias
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "7";
+            string pickleIndex = "1";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Eliminar lógicamente una categoría existente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 56
+#line 20
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -363,16 +203,16 @@ namespace PruebasIntegracion.Features.Categorias
             else
             {
                 await this.ScenarioStartAsync();
-#line 5
+#line 6
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 57
+#line 21
     await testRunner.GivenAsync("que existe una categoría activa registrada previamente", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 58
+#line 22
     await testRunner.WhenAsync("elimino la categoría de la base de datos", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 59
+#line 23
     await testRunner.ThenAsync("la eliminación de la categoría debe ser exitosa y la categoría debe quedar inacti" +
                         "va", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
