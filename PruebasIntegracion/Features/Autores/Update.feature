@@ -1,4 +1,4 @@
-@autores
+@autores @update
 Feature: Autores Update
   Operación Update del servicio AuthorService sobre biblioteca_test.
 

@@ -1,4 +1,4 @@
-@categorias
+@categorias @insert
 Feature: Categorías Insert
   Operación Insert del servicio CategoryService sobre biblioteca_test mediante matriz Pairwise (36 casos).
 

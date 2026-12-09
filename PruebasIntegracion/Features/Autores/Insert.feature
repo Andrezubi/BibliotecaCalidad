@@ -1,4 +1,4 @@
-@autores
+@autores @insert
 Feature: Autores Insert
   Operación Insert del servicio AuthorService sobre biblioteca_test.
 

@@ -1,4 +1,4 @@
-@autores
+@autores @delete
 Feature: Autores Delete
   Operación Delete del servicio AuthorService sobre biblioteca_test.
 

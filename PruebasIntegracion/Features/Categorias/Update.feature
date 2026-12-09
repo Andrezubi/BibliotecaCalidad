@@ -1,4 +1,4 @@
-@categorias
+@categorias @update
 Feature: Categorías Update
   Operación Update del servicio CategoryService sobre biblioteca_test mediante matriz Pairwise (36 casos).
 

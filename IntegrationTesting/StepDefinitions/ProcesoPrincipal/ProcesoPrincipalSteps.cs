@@ -4,10 +4,10 @@ using Backend.Infraestructure.Repositories;
 using Backend.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using PruebasIntegracion.Support;
+using IntegrationTesting.Support;
 using Xunit;
 
-namespace PruebasIntegracion.StepDefinitions;
+namespace IntegrationTesting.StepDefinitions;
 
 [Binding]
 public sealed class ProcesoPrincipalSteps

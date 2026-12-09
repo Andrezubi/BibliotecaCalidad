@@ -1,3 +1,4 @@
+@proceso_principal
 Feature: Proceso Principal de Préstamo, Devolución y Multa
   Validar el flujo completo de integración del proceso principal:
   creación de un préstamo (usuario sin préstamo pendiente y máximo 2 libros con copias disponibles),

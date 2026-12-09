@@ -4,10 +4,10 @@ using Backend.Domain.Validators;
 using Backend.Infraestructure.Repositories;
 using Backend.Models;
 using Microsoft.EntityFrameworkCore;
-using PruebasIntegracion.Support;
+using IntegrationTesting.Support;
 using Xunit;
 
-namespace PruebasIntegracion.StepDefinitions.Autores;
+namespace IntegrationTesting.StepDefinitions.Autores;
 
 [Binding]
 [Scope(Tag = "autores")]

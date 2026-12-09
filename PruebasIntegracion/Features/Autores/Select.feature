@@ -1,4 +1,4 @@
-@autores
+@autores @select
 Feature: Autores Select
   Operación Select del servicio AuthorService sobre biblioteca_test.
 

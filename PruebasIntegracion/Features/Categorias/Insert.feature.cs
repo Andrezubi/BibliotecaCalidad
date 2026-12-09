@@ -18,6 +18,7 @@ namespace PruebasIntegracion.Features.Categorias
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     [global::Xunit.TraitAttribute("Category", "categorias")]
+    [global::Xunit.TraitAttribute("Category", "insert")]
     public partial class CategoriasInsertFeature : object, Xunit.IClassFixture<CategoriasInsertFeature.FixtureData>, Xunit.IAsyncLifetime
     {
         
@@ -26,7 +27,8 @@ namespace PruebasIntegracion.Features.Categorias
         private Xunit.ITestOutputHelper _testOutputHelper;
         
         private static string[] featureTags = new string[] {
-                "categorias"};
+                "categorias",
+                "insert"};
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Categorias", "Categorías Insert", "  Operación Insert del servicio CategoryService sobre biblioteca_test mediante ma" +
                 "triz Pairwise (36 casos).", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());

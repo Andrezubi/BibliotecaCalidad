@@ -18,6 +18,7 @@ namespace PruebasIntegracion.Features.Autores
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     [global::Xunit.TraitAttribute("Category", "autores")]
+    [global::Xunit.TraitAttribute("Category", "insert")]
     public partial class AutoresInsertFeature : object, Xunit.IClassFixture<AutoresInsertFeature.FixtureData>, Xunit.IAsyncLifetime
     {
         
@@ -26,7 +27,8 @@ namespace PruebasIntegracion.Features.Autores
         private Xunit.ITestOutputHelper _testOutputHelper;
         
         private static string[] featureTags = new string[] {
-                "autores"};
+                "autores",
+                "insert"};
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Autores", "Autores Insert", "  Operación Insert del servicio AuthorService sobre biblioteca_test.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         

@@ -11,14 +11,14 @@
 #region Designer generated code
 #pragma warning disable
 using Reqnroll;
-namespace PruebasIntegracion.Features.Categorias
+namespace IntegrationTesting.Features.Autores
 {
     
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::Xunit.TraitAttribute("Category", "categorias")]
-    public partial class GestionDeCategoriasConPruebasDeIntegracionFeature : object, Xunit.IClassFixture<GestionDeCategoriasConPruebasDeIntegracionFeature.FixtureData>, Xunit.IAsyncLifetime
+    [global::Xunit.TraitAttribute("Category", "autores")]
+    public partial class AutoresDeleteFeature : object, Xunit.IClassFixture<AutoresDeleteFeature.FixtureData>, Xunit.IAsyncLifetime
     {
         
         private global::Reqnroll.ITestRunner testRunner;
@@ -26,15 +26,14 @@ namespace PruebasIntegracion.Features.Categorias
         private Xunit.ITestOutputHelper _testOutputHelper;
         
         private static string[] featureTags = new string[] {
-                "categorias"};
+                "autores"};
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Categorias", "Gestión de Categorías con Pruebas de Integración", "  Validar las operaciones SELECT y DELETE del servicio CategoryService y su persi" +
-                "stencia\r\n  en la base de datos de pruebas biblioteca_test.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Autores", "Autores Delete", "  Operación Delete del servicio AuthorService sobre biblioteca_test.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
-#line 1 "Categorias.feature"
+#line 1 "Delete.feature"
 #line hidden
         
-        public GestionDeCategoriasConPruebasDeIntegracionFeature(GestionDeCategoriasConPruebasDeIntegracionFeature.FixtureData fixtureData, Xunit.ITestOutputHelper testOutputHelper)
+        public AutoresDeleteFeature(AutoresDeleteFeature.FixtureData fixtureData, Xunit.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
         }
@@ -108,16 +107,16 @@ namespace PruebasIntegracion.Features.Categorias
         
         public virtual async global::System.Threading.Tasks.Task FeatureBackgroundAsync()
         {
-#line 6
+#line 5
   #line hidden
-#line 7
+#line 6
     await testRunner.GivenAsync("que la base de datos de pruebas está disponible", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
         }
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Categorias/Categorias.feature.ndjson", 4);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Autores/Delete.feature.ndjson", 3);
         }
         
         async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
@@ -145,18 +144,18 @@ namespace PruebasIntegracion.Features.Categorias
             await this.TestTearDownAsync();
         }
         
-        [global::Xunit.FactAttribute(DisplayName="Listar todas las categorías activas")]
-        [global::Xunit.TraitAttribute("FeatureTitle", "Gestión de Categorías con Pruebas de Integración")]
-        [global::Xunit.TraitAttribute("Description", "Listar todas las categorías activas")]
-        public async global::System.Threading.Tasks.Task ListarTodasLasCategoriasActivas()
+        [global::Xunit.FactAttribute(DisplayName="Eliminar lógicamente un autor existente")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Autores Delete")]
+        [global::Xunit.TraitAttribute("Description", "Eliminar lógicamente un autor existente")]
+        public async global::System.Threading.Tasks.Task EliminarLogicamenteUnAutorExistente()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Listar todas las categorías activas", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Eliminar lógicamente un autor existente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 12
+#line 8
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -166,55 +165,17 @@ namespace PruebasIntegracion.Features.Categorias
             else
             {
                 await this.ScenarioStartAsync();
-#line 6
+#line 5
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 13
-    await testRunner.GivenAsync("que existe al menos una categoría activa registrada en la base de datos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line 9
+    await testRunner.GivenAsync("que existe un autor activo registrado previamente", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 14
-    await testRunner.WhenAsync("solicito el listado de todas las categorías", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line 10
+    await testRunner.WhenAsync("elimino el autor de la base de datos", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 15
-    await testRunner.ThenAsync("el sistema debe devolver al menos una categoría activa", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
-#line hidden
-            }
-            await this.ScenarioCleanupAsync();
-        }
-        
-        [global::Xunit.FactAttribute(DisplayName="Eliminar lógicamente una categoría existente")]
-        [global::Xunit.TraitAttribute("FeatureTitle", "Gestión de Categorías con Pruebas de Integración")]
-        [global::Xunit.TraitAttribute("Description", "Eliminar lógicamente una categoría existente")]
-        public async global::System.Threading.Tasks.Task EliminarLogicamenteUnaCategoriaExistente()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "1";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Eliminar lógicamente una categoría existente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
-            string[] tagsOfRule = ((string[])(null));
-            global::Reqnroll.RuleInfo ruleInfo = null;
-#line 20
-  this.ScenarioInitialize(scenarioInfo, ruleInfo);
-#line hidden
-            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                await testRunner.SkipScenarioAsync();
-            }
-            else
-            {
-                await this.ScenarioStartAsync();
-#line 6
-  await this.FeatureBackgroundAsync();
-#line hidden
-#line 21
-    await testRunner.GivenAsync("que existe una categoría activa registrada previamente", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
-#line hidden
-#line 22
-    await testRunner.WhenAsync("elimino la categoría de la base de datos", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
-#line hidden
-#line 23
-    await testRunner.ThenAsync("la eliminación de la categoría debe ser exitosa y la categoría debe quedar inacti" +
-                        "va", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line 11
+    await testRunner.ThenAsync("la eliminación del autor debe ser exitosa y el autor debe quedar inactivo", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
@@ -227,12 +188,12 @@ namespace PruebasIntegracion.Features.Categorias
             
             async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
             {
-                await GestionDeCategoriasConPruebasDeIntegracionFeature.FeatureSetupAsync();
+                await AutoresDeleteFeature.FeatureSetupAsync();
             }
             
             async System.Threading.Tasks.ValueTask System.IAsyncDisposable.DisposeAsync()
             {
-                await GestionDeCategoriasConPruebasDeIntegracionFeature.FeatureTearDownAsync();
+                await AutoresDeleteFeature.FeatureTearDownAsync();
             }
         }
     }
